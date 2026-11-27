@@ -10,7 +10,7 @@
 #    build/ y .dart_tool; si lo último fue para el simulador, ese binario se
 #    cuela en el IPA y Transporter lo rechaza (409, "Invalid executable").
 # 3. Compila el IPA y revisa cada framework: solo arm64 y LC_BUILD_VERSION
-#    platform 2 (iOS de dispositivo).
+#    platform 2 o LC_VERSION_MIN_IPHONEOS (iOS de dispositivo).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -45,7 +45,14 @@ for fw in "$APP"/Frameworks/*.framework; do
   name="$(basename "$fw" .framework)"
   bin="$fw/$name"
   archs="$(lipo -archs "$bin")"
-  platforms="$(otool -l "$bin" | awk '/LC_BUILD_VERSION/{f=1} f&&/platform/{print $2; f=0}' | sort -u | tr '\n' ' ')"
+  loads="$(otool -l "$bin")"
+  platforms="$(awk '/LC_BUILD_VERSION/{f=1} f&&/platform/{print $2; f=0}' <<<"$loads" | sort -u | tr '\n' ' ')"
+  # Los frameworks compilados con deployment target viejo (absl, grpc…) traen
+  # LC_VERSION_MIN_IPHONEOS en vez de LC_BUILD_VERSION: también es dispositivo.
+  if [[ -z "$platforms" ]] && grep -q LC_VERSION_MIN_IPHONEOS <<<"$loads" \
+      && ! grep -q LC_VERSION_MIN_IPHONESIMULATOR <<<"$loads"; then
+    platforms="2 "
+  fi
   if [[ "$archs" != "arm64" || "$platforms" != "2 " ]]; then
     echo "MAL  $name: archs=[$archs] platform=[$platforms]" >&2
     bad=1
