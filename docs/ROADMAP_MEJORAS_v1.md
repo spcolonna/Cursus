@@ -19,16 +19,16 @@ Complementa al [GDD_MASTER_v2.md](GDD_MASTER_v2.md). Fases ordenadas por depende
 
 ## Fase 1 — El hook: que el juego te busque (≈2-3 semanas)
 
-*Pilar 2. **1.1, 1.2 y 1.3 hechos** (2026-07-27); faltan contratos y racha del listado original, que ya existían en código.*
+*Pilar 2. **Fase cerrada** (auditada 2026-11-27): 1.1-1.3 hechos el 2026-07-27; 1.4-1.6 ya estaban en código.*
 
 | # | Tarea | Detalle |
 |---|---|---|
 | 1.1 | ✅ **Notificaciones locales** | `flutter_local_notifications`. Programar al aceptar misión: una por cada `triggersAt` de evento + una al deadline ("entrega lista"). Reprogramar en cada resolución (los eventos corren el deadline). Triggers extra: ocioso >2h, contratos por vencer. Reglas: máx 4/día, silencio 22-08h, opt-out en ajustes. |
 | 1.2 | ✅ Permiso con contexto narrativo | Pedir permiso tras aceptar la primera misión real, con viñeta de Varus (GDD §7). |
 | 1.3 | ✅ **Auto-resolución de eventos** | 60 min sin respuesta → opción de menor riesgo, resultado parcial fijo, narrativa propia ("actuaste por instinto"). Evita misiones congeladas para siempre. |
-| 1.4 | **Contratos del día** | Tablón del gremio: 3 diarias de un pool (~10 plantillas), reset a medianoche. Recompensas Denarios + 1 Sello en la 3.ª. Persistencia local. |
-| 1.5 | **Paga del gremio** | Login diario con racha de 7 días (30→…→2 Aureos + 1 Sello), diálogo al abrir. |
-| 1.6 | Introducir **Sellos del Gremio** | Campo nuevo en `Messenger`, faucets de 1.4/1.5, aún sin sink (el sink llega con el árbol en Fase 3). Mostrar en perfil. |
+| 1.4 | ✅ **Contratos del día** | Tablón del gremio: 3 diarias de un pool (~10 plantillas), reset a medianoche. Recompensas Denarios + 1 Sello en la 3.ª. Persistencia local. *Hecho: 11 plantillas en 3 pools (`guild.dart`), el 3.º siempre da 1 Sello, más un cambio de contrato gratis por día.* |
+| 1.5 | ✅ **Paga del gremio** | Login diario con racha de 7 días (30→…→2 Aureos + 1 Sello), diálogo al abrir. *Hecho: `dailyPaySchedule`; el día 7 suma 100 Denarios. Perder un día vuelve al día 1.* |
+| 1.6 | ✅ Introducir **Sellos del Gremio** | Campo nuevo en `Messenger`, faucets de 1.4/1.5, aún sin sink (el sink llega con el árbol en Fase 3). Mostrar en perfil. *Hecho: se ven en el encabezado del Home, la tienda y el árbol; no en la pantalla de perfil (no hace falta: el Home los muestra siempre).* |
 
 **Criterio de salida:** un jugador que instala el lunes recibe pushes útiles toda la semana y tiene motivo para abrir la app cada día (contratos + racha).
 
@@ -37,18 +37,18 @@ Complementa al [GDD_MASTER_v2.md](GDD_MASTER_v2.md). Fases ordenadas por depende
 | # | Tarea | Detalle |
 |---|---|---|
 | 2.1 | ✅ Prosa específica por opción | Textos de éxito/parcial/fallo por opción (como el tutorial). Elimina la narrativa genérica. |
-| 2.2 | +12 rutas, +15 eventos | Duraciones variadas (30 min-72h), regla "1 evento cada 8h mínimo". Incluir 1-2 arcos de personaje (cadenas de misiones de Claudius/Lucius) gateados por rank. |
-| 2.3 | **Migrar contenido a JSON** | `game_content.dart` → assets JSON versionados + loader. Prepara edición sin recompilar y contenido remoto futuro. |
-| 2.4 | Tooltips de onboarding + checklist "Primeros pasos" | GDD §7. Spotlight de primera vez en Home/Evento/Tienda; checklist de 5 tareas con recompensa (3 Aureos + 1 Sello). |
+| 2.2 | ✅ +12 rutas, +15 eventos | Duraciones variadas (30 min-72h), regla "1 evento cada 8h mínimo". Incluir 1-2 arcos de personaje (cadenas de misiones de Claudius/Lucius) gateados por rank. *Hecho: 25 rutas y 60 eventos; arcos de Claudius, Lucius y la Legión gateados por rank; la regla de 8 h la traba `content_validator_test.dart`.* |
+| 2.3 | **Migrar contenido a JSON** | `game_content.dart` → assets JSON versionados + loader. Prepara edición sin recompilar y contenido remoto futuro. *Pendiente: el contenido sigue en `lib/data/*.dart`; solo la traducción al inglés es JSON. Ya existe la interfaz `GameContentCatalog`.* |
+| 2.4 | ✅ Tooltips de onboarding + checklist "Primeros pasos" | GDD §7. Spotlight de primera vez en Home/Evento/Tienda; checklist de 5 tareas con recompensa (3 Aureos + 1 Sello). *Hecho: `primeros_pasos.dart`. Los tips son diálogos de primera vez, no un spotlight anclado.* |
 
 ## Fase 3 — Árbol y monetización (≈4-6 semanas)
 
 | # | Tarea | Detalle |
 |---|---|---|
 | 3.1 | ✅ **Árbol "Caminos del Mensajero"** | Pantalla nueva: 5 caminos × 10 nodos con nombre/efecto. Niveles 1-5 = comportamiento actual renombrado; 6-10 = perks pasivos (GDD §5.2) con costo XP + Sellos (2/4/8/14/22). Cap +25%; revisar banda de azar de `_calculateOutcome`. |
-| 3.2 | **IAP real** | `in_app_purchase`: packs de Aureos existentes + Starter Pack mejorado (30 Aureos + 2.º slot + 2 Sellos). Reemplaza el paywall dummy de `shop_screen.dart:851`. Restauración de compras, recibos. |
-| 3.3 | **Rewarded ads** | AdMob: −30 min de viaje (cap 4/día), reintento de evento, doblar paga, contrato extra. |
-| 3.4 | Sellos en tienda | 1 Sello = 15 Aureos; pack 10 = 120. |
+| 3.2 | ✅ **IAP real** | `in_app_purchase`: packs de Aureos existentes + Starter Pack mejorado (30 Aureos + 2.º slot + 2 Sellos). Reemplaza el paywall dummy de `shop_screen.dart:851`. Restauración de compras, recibos. *Hecho con `IapService` y un registro de transacciones contra cobros dobles. Todo se vende como consumible; `restore()` existe pero ninguna pantalla lo llama. Falta cargar los productos en las tiendas.* |
+| 3.3 | **Rewarded ads** | AdMob: −30 min de viaje (cap 4/día), reintento de evento, doblar paga, contrato extra. *Parcial: solo está el −30 min de viaje (tope 4/día por Remote Config, 1 Aureo por 2 anuncios). Faltan reintento, doblar paga y contrato extra. IDs de prueba.* |
+| 3.4 | ✅ Sellos en tienda | 1 Sello = 15 Aureos; pack 10 = 120. |
 
 **Criterio de salida:** existe un ciclo económico completo (jugar → Sellos lentos / pagar → Sellos rápidos → árbol → jugar mejor) y el juego genera ingresos reales.
 
@@ -56,7 +56,7 @@ Complementa al [GDD_MASTER_v2.md](GDD_MASTER_v2.md). Fases ordenadas por depende
 
 | # | Tarea | Detalle |
 |---|---|---|
-| 4.1 | Firebase | Auth real (invitado/Google/Apple, adiós `test@test.com`), perfil en la nube (`firebase_repositories.dart` según el plan del README), Analytics con los KPIs del GDD §9, FCM. |
+| 4.1 | Firebase (parcial) | Auth real (invitado/Google/Apple, adiós `test@test.com`), perfil en la nube (`firebase_repositories.dart` según el plan del README), Analytics con los KPIs del GDD §9, FCM. *Hecho: invitado anónimo, guardado en Firestore, Analytics, Crashlytics y Remote Config. Google y Apple están programados pero apagados; no hay FCM (los avisos son locales).* |
 | 4.2 | Contenido remoto | Los JSON de la Fase 2 servidos/actualizados desde backend; habilita eventos de temporada sin release. |
 | 4.3 | Pase mensual "Ruta del César" $4.99 | Pista gratis/premium sobre puntos de contratos. |
 | 4.4 | Eventos de temporada | Semanas temáticas (ej. "Idus de Marzo": rutas especiales, paga doble de Sellos). |
