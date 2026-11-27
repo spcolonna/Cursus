@@ -94,21 +94,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 SectionHeader(title: l.settingsLegal.toUpperCase()),
                 const _LegalCard(),
                 const SizedBox(height: 20),
-                SectionHeader(title: l.settingsDiagnosticsHeader),
-                FutureBuilder<_Diagnostics>(
-                  future: _diagnostics,
-                  builder: (context, snap) {
-                    if (!snap.hasData) {
-                      return const Center(
-                          child: CircularProgressIndicator(
-                              color: AppColors.ochreDeep));
-                    }
-                    return _DiagnosticsCard(
-                      data: snap.data!,
-                      onReload: _reload,
-                    );
-                  },
-                ),
+                // Herramienta de prueba (cola de avisos, "Cancelar todo"):
+                // en release es un menú de debug a la vista, rechazo 2.1.
+                if (kDebugMode) ...[
+                  SectionHeader(title: l.settingsDiagnosticsHeader),
+                  FutureBuilder<_Diagnostics>(
+                    future: _diagnostics,
+                    builder: (context, snap) {
+                      if (!snap.hasData) {
+                        return const Center(
+                            child: CircularProgressIndicator(
+                                color: AppColors.ochreDeep));
+                      }
+                      return _DiagnosticsCard(
+                        data: snap.data!,
+                        onReload: _reload,
+                      );
+                    },
+                  ),
+                ],
               ],
             ),
           ),

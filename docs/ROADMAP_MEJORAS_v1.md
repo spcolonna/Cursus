@@ -74,7 +74,7 @@ Complementa al [GDD_MASTER_v2.md](GDD_MASTER_v2.md). Fases ordenadas por depende
 
 ## Pendiente inmediato (2026-07-27)
 
-1. **Validar las notificaciones en el iPhone físico.** El código y la configuración nativa están; falta la prueba de campo: aceptar una misión corta, cerrar la app por completo y confirmar que llega el aviso. La pantalla de Ajustes tiene un panel de diagnóstico (permiso, cola de avisos con su hora, disparo de prueba a 10 segundos) hecho justamente para eso.
+1. **Validar las notificaciones en el iPhone físico.** El código y la configuración nativa están; falta la prueba de campo: aceptar una misión corta, cerrar la app por completo y confirmar que llega el aviso. La pantalla de Ajustes tiene un panel de diagnóstico (permiso, cola de avisos con su hora, disparo de prueba a 10 segundos) hecho justamente para eso; solo aparece en builds de debug (`flutter run` en el iPhone).
 2. ~~Comprimir los fondos PNG de 8-9 MB (tarea 0.4)~~ — hecho: ya no hay PNG pesados (ver 0.4).
 
 > Las tareas 0.1 y 0.2 (clave de WireGuard y `Untitled-4.json`) ya no aplican: los archivos no están en el repo. **Si esa clave privada llegó a estar versionada alguna vez, sigue habiendo que rotarla en el servidor VPN** — borrar el archivo no la desactiva.

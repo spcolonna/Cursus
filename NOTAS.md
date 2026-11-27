@@ -21,3 +21,15 @@ Punto de partida para un chat nuevo. Los números de diseño viven en `docs/GDD_
   - El simulador no vive en el repo; se rearma como test temporal.
 
 - El botón de ruta del herido muestra "Herido: descansa ~X h o cúrate" (`Messenger.injuryRestLeft`). La recuperación del libre se avisa en la tarjeta "Pasó mientras no estabas" del Home (`RestRecovery`, desde 10 puntos o al curarse). El aviso se acumula entre recargas del Home (`HomeNotifier._awayEvents/_awayRested`) y se borra al pasar a segundo plano.
+
+## Tienda iOS (auditado 2026-11-27)
+
+Ya cumple: cifrado declarado, PrivacyInfo, sin tracking/ATT, sin login obligatorio, compra a 1 toque (pestaña Tienda), sin placeholders, debug tapado con `kDebugMode` (incluido el panel de avisos de Ajustes), build con `tool/build_ipa.sh`.
+Falta antes de enviar:
+1. IDs reales de AdMob: `GADApplicationIdentifier` en `ios/Runner/Info.plist` es el de prueba (el script frena hasta cambiarlo).
+2. Starter Pack: se vende como consumible pero da un slot permanente (`usecases.dart` `purchaseRewardFor`). Pasarlo a no consumible + botón "Restaurar compras", o quitarle el slot.
+3. `site/*.html` dice `CONTACTO@COMPLETAR`; publicar con un contacto real y cargar la URL de soporte.
+4. Subir `+build` en `pubspec.yaml` (está en 1.0.0+2).
+5. App universal: probar en iPad y sacar capturas de 13", o pasar a solo iPhone.
+6. Notas para el revisor (los 6 puntos de `~/.claude/lecciones-app-store.md` §1.2) y video en iPhone real.
+

@@ -88,8 +88,10 @@ Seguí [MONETIZACION.md](MONETIZACION.md) → "Para publicar": ids de las apps y
 flutter build appbundle --release --dart-define=ADMOB_REWARDED_ANDROID=ca-app-pub-XXXX/ZZZZ
 ```
 
+iOS: siempre con el script, que frena si faltan los IDs reales de AdMob, hace `flutter clean` y revisa que todos los frameworks sean arm64 de dispositivo (si se cuela uno de simulador, Transporter rechaza el IPA):
+
 ```bash
-flutter build ipa --release --dart-define=ADMOB_REWARDED_IOS=ca-app-pub-XXXX/YYYY
+ADMOB_REWARDED_IOS=ca-app-pub-XXXX/YYYY tool/build_ipa.sh
 ```
 
 **Versión:** `version:` en `pubspec.yaml`, con formato `x.y.z+build`. Subí el `+build` en cada envío a las tiendas.
