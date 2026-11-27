@@ -1,4 +1,4 @@
-package com.spcolonna.cursus
+package com.oraki.cursus
 
 import android.os.Build
 import android.os.SystemClock

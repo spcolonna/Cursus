@@ -8,6 +8,7 @@ import 'router.dart';
 import 'presentation/theme/app_theme.dart';
 import 'presentation/providers/providers.dart';
 import 'presentation/feedback/feedback.dart';
+import 'presentation/widgets/brand_intro.dart';
 import 'presentation/widgets/art_image.dart';
 import 'presentation/widgets/celebration_host.dart';
 import 'presentation/widgets/music_director.dart';
@@ -91,6 +92,8 @@ void main() async {
   container.read(analyticsProvider).enabled =
       await progress.isAnalyticsEnabled();
 
+  // La pantalla nativa (logo de Oraki) sigue hasta que la intro tenga el logo.
+  deferFirstFrameForBrandIntro();
   runApp(UncontrolledProviderScope(
     container: container,
     child: const TheMessengerApp(),
@@ -181,12 +184,15 @@ class _TheMessengerAppState extends ConsumerState<TheMessengerApp> {
       // cielo (home, login) la cambian con su propio AnnotatedRegion.
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.dark,
-        child: TabletFrame(
-          child: MusicDirector(
-            router: appRouter,
-            child: ForceUpdateGate(
-              child: CelebrationHost(
-                  router: appRouter, child: child ?? const SizedBox()),
+        // Primero la intro del estudio (Oraki Games), a pantalla completa.
+        child: BrandIntroGate(
+          child: TabletFrame(
+            child: MusicDirector(
+              router: appRouter,
+              child: ForceUpdateGate(
+                child: CelebrationHost(
+                    router: appRouter, child: child ?? const SizedBox()),
+              ),
             ),
           ),
         ),

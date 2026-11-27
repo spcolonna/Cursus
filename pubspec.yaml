@@ -72,8 +72,16 @@ flutter:
     - assets/fonts/OFL-Marcellus.txt
     - assets/fonts/OFL-Figtree.txt
     - assets/fonts/OFL-Literata.txt
+    - assets/fonts/OFL-ZenKakuGothicNew.txt
+    # Logo de Oraki Games para la intro del estudio (BrandIntroGate).
+    - assets/brand/
   # Fuentes empaquetadas (OFL): el juego no depende de la red para su tipografía.
   fonts:
+    # Solo para "GAMES" en la intro de Oraki (igual que en los otros juegos).
+    - family: ZenKakuGothic
+      fonts:
+        - asset: assets/fonts/ZenKakuGothicNew-Bold.ttf
+          weight: 700
     - family: Marcellus
       fonts:
         - asset: assets/fonts/Marcellus-Regular.ttf
@@ -103,9 +111,11 @@ flutter_launcher_icons:
   adaptive_icon_background: "#F2E8D5"
   adaptive_icon_foreground: assets/icon/icon_foreground.png
 
+# Logo de Oraki Games, igual que los otros juegos del estudio; lo continúa
+# BrandIntroGate y después el splash del juego (sello sobre papel).
 flutter_native_splash:
-  color: "#F2E8D5"
-  image: assets/icon/splash_seal.png
+  color: "#231E1A"
+  image: assets/icon/oraki_splash_logo.png
   android_12:
-    color: "#F2E8D5"
-    image: assets/icon/splash_seal.png
+    color: "#231E1A"
+    image: assets/icon/oraki_splash_a12.png

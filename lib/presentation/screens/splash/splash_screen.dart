@@ -66,7 +66,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // El mismo cal del launch screen nativo: no hay salto al abrir. La
+    // Llega con un fundido desde la intro de Oraki (BrandIntroGate). La
     // pintura aparece recién en la portada (/login) o en el home.
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,

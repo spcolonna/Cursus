@@ -124,7 +124,7 @@ Ya está enchufado (fase L1). Firebase es un sink más de `AnalyticsService`; si
   - `infrastructure/firebase/firebase_setup.dart`: `initFirebase()` y Crashlytics, que solo recolecta fuera de debug.
   - `infrastructure/analytics/firebase_analytics_sink.dart`: el sink de Firebase.
   - El opt-out de Ajustes apaga también la recolección automática de Firebase (`AnalyticsCollectionControl`).
-- **Ver eventos en vivo:** correr con `-FIRDebugEnabled` (Xcode → scheme → Arguments) o, en Android, `adb shell setprop debug.firebase.analytics.app com.spcolonna.cursus`, y abrir DebugView en la consola de cursus-dev.
+- **Ver eventos en vivo:** correr con `-FIRDebugEnabled` (Xcode → scheme → Arguments) o, en Android, `adb shell setprop debug.firebase.analytics.app com.oraki.cursus`, y abrir DebugView en la consola de cursus-dev.
 - **Ajustes remotos** (Remote Config, `domain/entities/remote_flags.dart`):
 
   | Clave | Default | Para qué |

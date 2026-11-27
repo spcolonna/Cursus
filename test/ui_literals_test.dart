@@ -19,6 +19,8 @@ const _allowlist = <String>{
   // Unidades que se escriben igual en español e inglés.
   'screens/home/parts/slot.dart| km',
   'screens/skills/skill_tree_screen.dart|/ XP',
+  // Logo del estudio (Oraki Games): marca, no se traduce.
+  'widgets/brand_intro.dart|GAMES',
 };
 
 final _patterns = <RegExp>[

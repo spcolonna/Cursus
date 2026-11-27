@@ -50,7 +50,7 @@ Seguí [MONETIZACION.md](MONETIZACION.md) → "Para publicar": ids de las apps y
 
 ### 5. App Store Connect
 
-1. Creá la app con el bundle `com.spcolonna.cursus`, en español e inglés.
+1. Creá la app con el bundle `com.oraki.cursus`, en español e inglés.
 2. **Compras:** 6 consumibles con los ids de `IapProducts`.
 3. **Privacidad (Nutrition Labels):** tienen que coincidir con `PrivacyInfo.xcprivacy`.
 
