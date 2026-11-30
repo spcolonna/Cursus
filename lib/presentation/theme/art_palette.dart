@@ -43,6 +43,8 @@ class ArtColors {
   static const skinLight = Color(0xFFE6B98E);
   static const skinShade = Color(0xFFB47F55);
   static const skinWeary = Color(0xFFC9A184);
+  /// Sombra sobre el retrato ilustrado de un mensajero agotado.
+  static const wearyShade = Color(0x47231A16);
   static const hairDark = Color(0xFF2B1A10);
   static const hairLight = Color(0xFF6B4423);
   static const leather = Color(0xFF6B4A2B);

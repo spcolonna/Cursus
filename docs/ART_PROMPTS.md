@@ -20,6 +20,7 @@ Estilo: **fresco pompeyano en siluetas planas por capas**, la misma paleta que e
 | Capítulo de historia | `assets/art/story/<id del capítulo>.jpg` | 1680×720 (21:9, se ve como franja) | JPG, calidad 82 | `EventScene` del primer evento |
 | Final de arco | `assets/art/endings/<id del final>.jpg` | 1080×1350 | JPG, calidad 82 | Nada (no ocupa lugar) |
 | Retrato de NPC | `assets/art/npcs/<id del NPC>.jpg` | 768×768 | JPG | La inicial en un medallón |
+| Retrato de mensajero | `assets/art/messengers/<m\|f>_<slot 0-3>.jpg` | 640×768 (5:6) | JPG | `MessengerPainter` (el dibujado) |
 
 **Orden de búsqueda de un evento:** primero su ilustración propia, después la de su escenario y al final el escenario pintado. Con los 10 escenarios ya se cubren todos los eventos.
 
@@ -164,6 +165,220 @@ Cada prompt arranca con el estilo base más el bloque de retrato. La descripció
 | `npcs/viuda.jpg` | la Viuda, dueña de La Loba Dorada | older woman, silver hair in a severe bun, black stola, gold she-wolf brooch, candlelit tavern behind |
 | `npcs/aufidio.jpg` | Aufidio, centurión de la Decimotercera | weathered centurion in his late forties, grey stubble, Gallic campaign scars on the forearms, phalerae on a leather harness, vine staff, tired honest eyes |
 
+## 7b. Retratos de los mensajeros (8)
+
+El retrato del mensajero del jugador. Hay uno por slot y por género, así que los cuatro mensajeros de una partida nunca comparten cara. El color de la capa y del muro es el mismo del slot que ya usa el juego (borde, chips, mapa). El juego pinta encima del retrato:
+
+- la fíbula de rango (hierro, bronce, plata, oro u oro con laurel) en la esquina inferior derecha;
+- la marca de herido en la esquina inferior izquierda;
+- la sombra de agotado.
+
+Por eso la ilustración va con expresión neutra, sin broche en el pecho y con las dos esquinas de abajo despejadas.
+
+**Cómo generarlos:** en ChatGPT, cuadrado 1024×1024. Conviene una conversación para los 8, empezando por `m_0` y pidiendo `Same style as the first image` en los siguientes. Cada prompt es completo: copiar, pegar y listo.
+
+**Cómo procesarlos:** `python3 tool/process_art.py img.png messenger m_0 --focus 0.35` deja `assets/art/messengers/m_0.jpg` en 640×768. Si falta alguno de los 8, ese slot sigue con el retrato dibujado, y `test/art_test.dart` avisa que el set está incompleto.
+
+### `messengers/m_0.jpg`: Slot 1, hombre (el mensajero inicial)
+
+```
+Pompeian fresco painting, flat layered silhouettes, matte mineral pigments
+on lime plaster with a subtle plaster texture and faint hairline cracks.
+Strict palette: lime white #F2E8D5, warm parchment #E6D8BE, yellow ochre
+#D9A441, cinnabar red #A8322D, Egyptian blue #2F5D9E, verdigris #3F7F72,
+Tyrian purple #6B3E6E (sparingly), olive land #6E7F4E, cypress green
+#2C4231, ink brown-black #231A16. Ancient Rome, 50 BC, historically
+grounded. Simple bold shapes, two-tone shading at most, thin ink-brown
+contour lines. Quiet, slightly mysterious mood, adult storybook, not grim.
+No text, no letters, no logos, no watermark, no frame.
+Portrait bust of a Roman courier of the imperial post, three-quarter
+view, head and shoulders, centered, looking slightly toward the viewer,
+like a Fayum portrait painted on a fresco wall. Calm neutral expression.
+Wearing a hooded paenula travel cloak closed at the chest, a leather
+satchel strap across the chest, a petasos hat hanging behind the
+shoulders on a cord (not on the head). No jewelry brooch on the chest:
+keep the chest and the two bottom corners plain. Square 1:1, the face
+fills about 40% of the frame, with plain wall on both sides of the
+shoulders (the image is later cropped to 5:6 portrait).
+The paenula cloak is cinnabar red #A8322D. Plain flat wall background in yellow ochre #D9A441, with a thin darker band at the bottom.
+A man in his late twenties, straight dark brown hair cut short, clean-shaven, square jaw, sun-browned skin, steady determined eyes.
+```
+
+### `messengers/m_1.jpg`: Slot 2, hombre
+
+```
+Pompeian fresco painting, flat layered silhouettes, matte mineral pigments
+on lime plaster with a subtle plaster texture and faint hairline cracks.
+Strict palette: lime white #F2E8D5, warm parchment #E6D8BE, yellow ochre
+#D9A441, cinnabar red #A8322D, Egyptian blue #2F5D9E, verdigris #3F7F72,
+Tyrian purple #6B3E6E (sparingly), olive land #6E7F4E, cypress green
+#2C4231, ink brown-black #231A16. Ancient Rome, 50 BC, historically
+grounded. Simple bold shapes, two-tone shading at most, thin ink-brown
+contour lines. Quiet, slightly mysterious mood, adult storybook, not grim.
+No text, no letters, no logos, no watermark, no frame.
+Portrait bust of a Roman courier of the imperial post, three-quarter
+view, head and shoulders, centered, looking slightly toward the viewer,
+like a Fayum portrait painted on a fresco wall. Calm neutral expression.
+Wearing a hooded paenula travel cloak closed at the chest, a leather
+satchel strap across the chest, a petasos hat hanging behind the
+shoulders on a cord (not on the head). No jewelry brooch on the chest:
+keep the chest and the two bottom corners plain. Square 1:1, the face
+fills about 40% of the frame, with plain wall on both sides of the
+shoulders (the image is later cropped to 5:6 portrait).
+The paenula cloak is Tyrian purple #6B3E6E. Plain flat wall background in pale sky blue #BFD9D6, with a thin darker band at the bottom.
+A man in his thirties, olive skin, close-cropped black hair, short neatly trimmed black beard, calm watchful eyes, a thin face.
+```
+
+### `messengers/m_2.jpg`: Slot 3, hombre
+
+```
+Pompeian fresco painting, flat layered silhouettes, matte mineral pigments
+on lime plaster with a subtle plaster texture and faint hairline cracks.
+Strict palette: lime white #F2E8D5, warm parchment #E6D8BE, yellow ochre
+#D9A441, cinnabar red #A8322D, Egyptian blue #2F5D9E, verdigris #3F7F72,
+Tyrian purple #6B3E6E (sparingly), olive land #6E7F4E, cypress green
+#2C4231, ink brown-black #231A16. Ancient Rome, 50 BC, historically
+grounded. Simple bold shapes, two-tone shading at most, thin ink-brown
+contour lines. Quiet, slightly mysterious mood, adult storybook, not grim.
+No text, no letters, no logos, no watermark, no frame.
+Portrait bust of a Roman courier of the imperial post, three-quarter
+view, head and shoulders, centered, looking slightly toward the viewer,
+like a Fayum portrait painted on a fresco wall. Calm neutral expression.
+Wearing a hooded paenula travel cloak closed at the chest, a leather
+satchel strap across the chest, a petasos hat hanging behind the
+shoulders on a cord (not on the head). No jewelry brooch on the chest:
+keep the chest and the two bottom corners plain. Square 1:1, the face
+fills about 40% of the frame, with plain wall on both sides of the
+shoulders (the image is later cropped to 5:6 portrait).
+The paenula cloak is Egyptian blue #2F5D9E. Plain flat wall background in lime white #F2E8D5, with a thin darker band at the bottom.
+A lean young man around twenty, tousled light-brown hair, freckles across the nose, light skin with sunburnt cheeks, an eager half smile.
+```
+
+### `messengers/m_3.jpg`: Slot 4, hombre
+
+```
+Pompeian fresco painting, flat layered silhouettes, matte mineral pigments
+on lime plaster with a subtle plaster texture and faint hairline cracks.
+Strict palette: lime white #F2E8D5, warm parchment #E6D8BE, yellow ochre
+#D9A441, cinnabar red #A8322D, Egyptian blue #2F5D9E, verdigris #3F7F72,
+Tyrian purple #6B3E6E (sparingly), olive land #6E7F4E, cypress green
+#2C4231, ink brown-black #231A16. Ancient Rome, 50 BC, historically
+grounded. Simple bold shapes, two-tone shading at most, thin ink-brown
+contour lines. Quiet, slightly mysterious mood, adult storybook, not grim.
+No text, no letters, no logos, no watermark, no frame.
+Portrait bust of a Roman courier of the imperial post, three-quarter
+view, head and shoulders, centered, looking slightly toward the viewer,
+like a Fayum portrait painted on a fresco wall. Calm neutral expression.
+Wearing a hooded paenula travel cloak closed at the chest, a leather
+satchel strap across the chest, a petasos hat hanging behind the
+shoulders on a cord (not on the head). No jewelry brooch on the chest:
+keep the chest and the two bottom corners plain. Square 1:1, the face
+fills about 40% of the frame, with plain wall on both sides of the
+shoulders (the image is later cropped to 5:6 portrait).
+The paenula cloak is verdigris #3F7F72. Plain flat wall background in Pompeian red #C4544A, with a thin darker band at the bottom.
+A broad man in his forties, dark brown skin, shaved head, short beard flecked with grey, a small old scar through one eyebrow, patient eyes.
+```
+
+### `messengers/f_0.jpg`: Slot 1, mujer (la mensajera inicial)
+
+```
+Pompeian fresco painting, flat layered silhouettes, matte mineral pigments
+on lime plaster with a subtle plaster texture and faint hairline cracks.
+Strict palette: lime white #F2E8D5, warm parchment #E6D8BE, yellow ochre
+#D9A441, cinnabar red #A8322D, Egyptian blue #2F5D9E, verdigris #3F7F72,
+Tyrian purple #6B3E6E (sparingly), olive land #6E7F4E, cypress green
+#2C4231, ink brown-black #231A16. Ancient Rome, 50 BC, historically
+grounded. Simple bold shapes, two-tone shading at most, thin ink-brown
+contour lines. Quiet, slightly mysterious mood, adult storybook, not grim.
+No text, no letters, no logos, no watermark, no frame.
+Portrait bust of a Roman courier of the imperial post, three-quarter
+view, head and shoulders, centered, looking slightly toward the viewer,
+like a Fayum portrait painted on a fresco wall. Calm neutral expression.
+Wearing a hooded paenula travel cloak closed at the chest, a leather
+satchel strap across the chest, a petasos hat hanging behind the
+shoulders on a cord (not on the head). No jewelry brooch on the chest:
+keep the chest and the two bottom corners plain. Square 1:1, the face
+fills about 40% of the frame, with plain wall on both sides of the
+shoulders (the image is later cropped to 5:6 portrait).
+The paenula cloak is cinnabar red #A8322D. Plain flat wall background in yellow ochre #D9A441, with a thin darker band at the bottom.
+A woman in her late twenties, dark brown hair braided and pinned close to the head, strong straight brows, sun-browned skin, steady determined eyes.
+```
+
+### `messengers/f_1.jpg`: Slot 2, mujer
+
+```
+Pompeian fresco painting, flat layered silhouettes, matte mineral pigments
+on lime plaster with a subtle plaster texture and faint hairline cracks.
+Strict palette: lime white #F2E8D5, warm parchment #E6D8BE, yellow ochre
+#D9A441, cinnabar red #A8322D, Egyptian blue #2F5D9E, verdigris #3F7F72,
+Tyrian purple #6B3E6E (sparingly), olive land #6E7F4E, cypress green
+#2C4231, ink brown-black #231A16. Ancient Rome, 50 BC, historically
+grounded. Simple bold shapes, two-tone shading at most, thin ink-brown
+contour lines. Quiet, slightly mysterious mood, adult storybook, not grim.
+No text, no letters, no logos, no watermark, no frame.
+Portrait bust of a Roman courier of the imperial post, three-quarter
+view, head and shoulders, centered, looking slightly toward the viewer,
+like a Fayum portrait painted on a fresco wall. Calm neutral expression.
+Wearing a hooded paenula travel cloak closed at the chest, a leather
+satchel strap across the chest, a petasos hat hanging behind the
+shoulders on a cord (not on the head). No jewelry brooch on the chest:
+keep the chest and the two bottom corners plain. Square 1:1, the face
+fills about 40% of the frame, with plain wall on both sides of the
+shoulders (the image is later cropped to 5:6 portrait).
+The paenula cloak is Tyrian purple #6B3E6E. Plain flat wall background in pale sky blue #BFD9D6, with a thin darker band at the bottom.
+A woman in her thirties, olive skin, black hair gathered in a low knot at the nape, small plain ochre earrings, a wry closed-mouth half smile.
+```
+
+### `messengers/f_2.jpg`: Slot 3, mujer
+
+```
+Pompeian fresco painting, flat layered silhouettes, matte mineral pigments
+on lime plaster with a subtle plaster texture and faint hairline cracks.
+Strict palette: lime white #F2E8D5, warm parchment #E6D8BE, yellow ochre
+#D9A441, cinnabar red #A8322D, Egyptian blue #2F5D9E, verdigris #3F7F72,
+Tyrian purple #6B3E6E (sparingly), olive land #6E7F4E, cypress green
+#2C4231, ink brown-black #231A16. Ancient Rome, 50 BC, historically
+grounded. Simple bold shapes, two-tone shading at most, thin ink-brown
+contour lines. Quiet, slightly mysterious mood, adult storybook, not grim.
+No text, no letters, no logos, no watermark, no frame.
+Portrait bust of a Roman courier of the imperial post, three-quarter
+view, head and shoulders, centered, looking slightly toward the viewer,
+like a Fayum portrait painted on a fresco wall. Calm neutral expression.
+Wearing a hooded paenula travel cloak closed at the chest, a leather
+satchel strap across the chest, a petasos hat hanging behind the
+shoulders on a cord (not on the head). No jewelry brooch on the chest:
+keep the chest and the two bottom corners plain. Square 1:1, the face
+fills about 40% of the frame, with plain wall on both sides of the
+shoulders (the image is later cropped to 5:6 portrait).
+The paenula cloak is Egyptian blue #2F5D9E. Plain flat wall background in lime white #F2E8D5, with a thin darker band at the bottom.
+A young woman around twenty, auburn hair in one thick braid over the shoulder, freckles, light skin with sunburnt cheeks, alert bright eyes.
+```
+
+### `messengers/f_3.jpg`: Slot 4, mujer
+
+```
+Pompeian fresco painting, flat layered silhouettes, matte mineral pigments
+on lime plaster with a subtle plaster texture and faint hairline cracks.
+Strict palette: lime white #F2E8D5, warm parchment #E6D8BE, yellow ochre
+#D9A441, cinnabar red #A8322D, Egyptian blue #2F5D9E, verdigris #3F7F72,
+Tyrian purple #6B3E6E (sparingly), olive land #6E7F4E, cypress green
+#2C4231, ink brown-black #231A16. Ancient Rome, 50 BC, historically
+grounded. Simple bold shapes, two-tone shading at most, thin ink-brown
+contour lines. Quiet, slightly mysterious mood, adult storybook, not grim.
+No text, no letters, no logos, no watermark, no frame.
+Portrait bust of a Roman courier of the imperial post, three-quarter
+view, head and shoulders, centered, looking slightly toward the viewer,
+like a Fayum portrait painted on a fresco wall. Calm neutral expression.
+Wearing a hooded paenula travel cloak closed at the chest, a leather
+satchel strap across the chest, a petasos hat hanging behind the
+shoulders on a cord (not on the head). No jewelry brooch on the chest:
+keep the chest and the two bottom corners plain. Square 1:1, the face
+fills about 40% of the frame, with plain wall on both sides of the
+shoulders (the image is later cropped to 5:6 portrait).
+The paenula cloak is verdigris #3F7F72. Plain flat wall background in Pompeian red #C4544A, with a thin darker band at the bottom.
+A woman in her forties, dark brown skin, tightly coiled black hair bound back with a linen band, faint laugh lines, calm unhurried gaze.
+```
+
 ## 8. Eventos puntuales (opcional)
 
 Solo valen la pena para los eventos de historia, que el jugador ve una sola vez y recuerda. El nombre es el id del evento: por ejemplo, `events/s3_broken_seal.jpg` para "La carta que quema". Los ids están en [`lib/data/story_content.dart`](../lib/data/story_content.dart), en `storyEventPool`. El prompt sale de la descripción del evento, con el estilo base.
@@ -209,6 +424,7 @@ ChatGPT genera en 1024×1024, 1024×1536 (vertical) o 1536×1024 (horizontal). E
 |---|---|---|
 | Escenario, evento, capítulo, final | vertical 1024×1536, con lo importante en el 40% de arriba | `python3 tool/process_art.py img.png scene road` (tipos `scene`, `event`, `story`, `ending` + id) |
 | Retrato de NPC | cuadrado 1024×1024, cara centrada | `python3 tool/process_art.py img.png npc varus --focus 0.3` |
+| Retrato de mensajero | cuadrado 1024×1024, cara centrada | `python3 tool/process_art.py img.png messenger m_0 --focus 0.35` |
 | Feature graphic | horizontal 1536×1024 | `python3 tool/process_art.py img.png feature` |
 | Key art | vertical 1024×1536 (después se reencuadra) | `key_iphone` / `key_ipad` |
 

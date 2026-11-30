@@ -66,6 +66,7 @@ flutter:
     - assets/art/events/
     - assets/art/story/
     - assets/art/npcs/
+    - assets/art/messengers/
     - assets/art/endings/
     - assets/art/scenes/
     - assets/art/title/

@@ -1,5 +1,7 @@
 // lib/presentation/widgets/messenger_avatar.dart
-// Retrato del mensajero — dibujado en Flutter puro, sin assets ni emojis.
+// Retrato del mensajero. Si está la ilustración del slot
+// (`assets/art/messengers/<m|f>_<slot>.jpg`, ver docs/ART_PROMPTS.md §7b) se
+// usa esa, con el rango y el estado encima; si no, se dibuja en Flutter puro.
 //
 // Tres capas de identidad, para que el jugador reconozca a los suyos de un vistazo:
 //   · Género    → pelo y tono de piel
@@ -18,6 +20,7 @@ import 'package:flutter/material.dart';
 import '../../domain/entities/entities.dart';
 import '../theme/app_theme.dart';
 import '../theme/art_palette.dart';
+import 'art_image.dart';
 
 // ─── Paleta por slot ──────────────────────────────────────────────────────────
 class MessengerPalette {
@@ -40,8 +43,11 @@ const List<MessengerPalette> _slotPalettes = [
   MessengerPalette(ArtColors.tunicBlue, ArtColors.tunicBlueShade,
       AppColors.egyptianBlue, [ArtColors.wallLime, ArtColors.wallLimeShade]),
   // 3 — verdigrís sobre rojo pompeyano
-  MessengerPalette(ArtColors.tunicVerdigris, ArtColors.tunicVerdigrisShade,
-      AppColors.verdigris, [ArtColors.wallPompeian, ArtColors.wallPompeianShade]),
+  MessengerPalette(
+      ArtColors.tunicVerdigris,
+      ArtColors.tunicVerdigrisShade,
+      AppColors.verdigris,
+      [ArtColors.wallPompeian, ArtColors.wallPompeianShade]),
 ];
 
 MessengerPalette _paletteFor(int slotIndex) =>
@@ -138,6 +144,8 @@ class _MessengerAvatarState extends State<MessengerAvatar>
     final w = widget;
     final palette = _paletteFor(w.slotIndex);
     final injured = w.status == MessengerStatus.injured || w.health < 35;
+    final weary = w.fatigue >= 70;
+    final art = ArtPaths.messenger(w.gender, w.slotIndex);
     return Container(
       width: w.size,
       height: w.size * 1.2,
@@ -151,22 +159,159 @@ class _MessengerAvatarState extends State<MessengerAvatar>
               ],
             )
           : null,
-      child: RepaintBoundary(
-        child: CustomPaint(
+      child: RepaintBoundary(child: () {
+        final painted = CustomPaint(
           size: Size(w.size, w.size * 1.2),
           painter: MessengerPainter(
             gender: w.gender,
             palette: palette,
             rank: w.rank,
             injured: injured,
-            weary: w.fatigue >= 70,
-            mood: moodFor(fatigue: w.fatigue, health: w.health, injured: injured),
+            weary: weary,
+            mood:
+                moodFor(fatigue: w.fatigue, health: w.health, injured: injured),
             breath: _breath,
           ),
-        ),
+        );
+        if (!ArtCatalog.has(art)) return painted;
+        return _PortraitArt(
+          asset: art,
+          size: w.size,
+          accent: palette.accent,
+          rank: w.rank,
+          injured: injured,
+          weary: weary,
+          fallback: painted,
+        );
+      }()),
+    );
+  }
+}
+
+// ─── Retrato ilustrado ────────────────────────────────────────────────────────
+//
+// La ilustración no sabe del rango ni del estado: van encima. Borde del color
+// del slot (los 4 nunca se confunden), fíbula de rango abajo a la derecha,
+// marca de herido abajo a la izquierda y la cara en sombra si está agotado.
+class _PortraitArt extends StatelessWidget {
+  final String asset;
+  final double size;
+  final Color accent;
+  final int rank;
+  final bool injured;
+  final bool weary;
+
+  /// El retrato dibujado, si el archivo está anotado pero no carga.
+  final Widget fallback;
+
+  const _PortraitArt({
+    required this.fallback,
+    required this.asset,
+    required this.size,
+    required this.accent,
+    required this.rank,
+    required this.injured,
+    required this.weary,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(size * 0.2);
+    return Container(
+      width: size,
+      height: size * 1.2,
+      foregroundDecoration: BoxDecoration(
+        borderRadius: radius,
+        border: Border.all(color: accent, width: math.max(1.5, size * 0.045)),
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child:
+            Stack(fit: StackFit.expand, alignment: Alignment.center, children: [
+          Image.asset(
+            asset,
+            // Ya viene en 1:1.2 (tool/process_art.py messenger).
+            fit: BoxFit.cover,
+            filterQuality: FilterQuality.medium,
+            cacheWidth: (size * 3).round(),
+            errorBuilder: (_, __, ___) => fallback,
+          ),
+          if (weary) const ColoredBox(color: ArtColors.wearyShade),
+          CustomPaint(
+              painter: _PortraitBadgesPainter(rank: rank, injured: injured)),
+        ]),
       ),
     );
   }
+}
+
+class _PortraitBadgesPainter extends CustomPainter {
+  final int rank;
+  final bool injured;
+  _PortraitBadgesPainter({required this.rank, required this.injured});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final r = w * 0.11;
+    paintRankFibula(
+        canvas, Offset(w - r * 1.9, size.height - r * 1.9), r, rank, w * 0.02);
+    if (injured) {
+      final c = Offset(r * 1.9, size.height - r * 1.9);
+      canvas.drawCircle(c, r, Paint()..color = AppColors.paperHigh);
+      final bar = Paint()..color = AppColors.cinnabar;
+      canvas.drawRect(
+          Rect.fromCenter(center: c, width: r * 1.2, height: r * 0.4), bar);
+      canvas.drawRect(
+          Rect.fromCenter(center: c, width: r * 0.4, height: r * 1.2), bar);
+      canvas.drawCircle(
+          c,
+          r,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = w * 0.02
+            ..color = AppColors.ink.withValues(alpha: 0.7));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PortraitBadgesPainter old) =>
+      old.rank != rank || old.injured != injured;
+}
+
+/// Fíbula de rango: 1 hierro · 2 bronce · 3 plata · 4 oro · 5 oro con laurel.
+/// La usan el retrato dibujado (cierra la paenula) y el ilustrado (insignia).
+void paintRankFibula(
+    Canvas canvas, Offset c, double r, int rank, double stroke) {
+  final metal = switch (rank) {
+    <= 1 => (ArtColors.iron, ArtColors.ironDark),
+    2 => (ArtColors.bronze, ArtColors.bronzeDark),
+    3 => (ArtColors.silver, ArtColors.silverDark),
+    _ => (AppColors.ochreDeep, AppColors.ink),
+  };
+  if (rank >= 5) {
+    final laurel = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke * 2
+      ..strokeCap = StrokeCap.round
+      ..color = ArtColors.laurel;
+    final box = Rect.fromCircle(center: c, radius: r * 1.8);
+    canvas.drawArc(box, math.pi * 0.55, math.pi * 0.75, false, laurel);
+    canvas.drawArc(box, math.pi * 1.7, math.pi * 0.75, false, laurel);
+  }
+  canvas.drawCircle(c, r, Paint()..color = metal.$2);
+  canvas.drawCircle(
+      c.translate(-r * 0.12, -r * 0.12), r * 0.82, Paint()..color = metal.$1);
+  canvas.drawCircle(c.translate(-r * 0.3, -r * 0.3), r * 0.22,
+      Paint()..color = AppColors.paperHigh.withValues(alpha: 0.55));
+  canvas.drawCircle(
+    c,
+    r,
+    Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..color = AppColors.ink.withValues(alpha: 0.7),
+  );
 }
 
 /// Cara del mensajero según cómo está.
@@ -239,8 +384,8 @@ class MessengerPainter extends CustomPainter {
         ..shader = RadialGradient(colors: [
           AppColors.paper.withValues(alpha: 0.18),
           AppColors.paper.withValues(alpha: 0),
-        ]).createShader(
-            Rect.fromCircle(center: Offset(w * 0.5, h * 0.3), radius: w * 0.42)),
+        ]).createShader(Rect.fromCircle(
+            center: Offset(w * 0.5, h * 0.3), radius: w * 0.42)),
     );
 
     // El cuerpo respira: sube y se ensancha apenas. La cabeza acompaña.
@@ -258,7 +403,8 @@ class MessengerPainter extends CustomPainter {
     _paintHat(canvas, w, h, headCenter, headR);
     if (injured) _paintBandage(canvas, w, h, headCenter, headR);
     if (weary) {
-      canvas.drawRect(bgRect, Paint()..color = AppColors.shadowSoft.withValues(alpha: 0.25));
+      canvas.drawRect(bgRect,
+          Paint()..color = AppColors.shadowSoft.withValues(alpha: 0.25));
     }
 
     canvas.restore();
@@ -287,7 +433,8 @@ class MessengerPainter extends CustomPainter {
     canvas.drawPath(hood, Paint()..color = palette.tunicShade);
 
     // Cuello.
-    canvas.drawRect(Rect.fromLTWH(w * 0.43, h * 0.43, w * 0.14, h * 0.09), skin);
+    canvas.drawRect(
+        Rect.fromLTWH(w * 0.43, h * 0.43, w * 0.14, h * 0.09), skin);
     canvas.drawRect(Rect.fromLTWH(w * 0.43, h * 0.47, w * 0.14, h * 0.02),
         Paint()..color = ArtColors.skinShade);
 
@@ -297,9 +444,11 @@ class MessengerPainter extends CustomPainter {
       ..moveTo(cx - w * l * spread, h * 0.53)
       ..quadraticBezierTo(cx - w * 0.2, h * 0.49, cx, h * 0.5)
       ..quadraticBezierTo(cx + w * 0.2, h * 0.49, cx + w * r * spread, h * 0.53)
-      ..quadraticBezierTo(cx + w * (r + 0.1), h * 0.75, cx + w * (r + 0.16), h * 1.02)
+      ..quadraticBezierTo(
+          cx + w * (r + 0.1), h * 0.75, cx + w * (r + 0.16), h * 1.02)
       ..lineTo(cx - w * (l + 0.16), h * 1.02)
-      ..quadraticBezierTo(cx - w * (l + 0.1), h * 0.75, cx - w * l * spread, h * 0.53)
+      ..quadraticBezierTo(
+          cx - w * (l + 0.1), h * 0.75, cx - w * l * spread, h * 0.53)
       ..close();
     canvas.drawPath(cloak(0.3, 0.3), Paint()..color = palette.tunic);
     // Lado en sombra (luz desde la izquierda).
@@ -313,7 +462,8 @@ class MessengerPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = w * 0.012
       ..strokeCap = StrokeCap.round;
-    canvas.drawLine(Offset(cx - w * 0.16, h * 0.7), Offset(cx - w * 0.22, h * 1.0), fold);
+    canvas.drawLine(
+        Offset(cx - w * 0.16, h * 0.7), Offset(cx - w * 0.22, h * 1.0), fold);
     canvas.drawLine(Offset(cx, h * 0.52), Offset(cx, h * 1.0), fold);
     canvas.restore();
 
@@ -322,7 +472,8 @@ class MessengerPainter extends CustomPainter {
       ..color = ArtColors.leather
       ..strokeWidth = w * 0.045
       ..strokeCap = StrokeCap.butt;
-    canvas.drawLine(Offset(cx - w * 0.22, h * 0.53), Offset(cx + w * 0.24, h * 0.86), strap);
+    canvas.drawLine(Offset(cx - w * 0.22, h * 0.53),
+        Offset(cx + w * 0.24, h * 0.86), strap);
     final bag = RRect.fromRectAndRadius(
         Rect.fromLTWH(cx + w * 0.14, h * 0.8, w * 0.24, h * 0.16),
         Radius.circular(w * 0.03));
@@ -339,46 +490,16 @@ class MessengerPainter extends CustomPainter {
   }
 
   /// Fíbula que cierra la paenula: el metal dice el rango.
-  /// 1 hierro · 2 bronce · 3 plata · 4 oro · 5 oro con laurel.
-  void _paintFibula(Canvas canvas, double w, double h, Offset c) {
-    final metal = switch (rank) {
-      <= 1 => (ArtColors.iron, ArtColors.ironDark),
-      2 => (ArtColors.bronze, ArtColors.bronzeDark),
-      3 => (ArtColors.silver, ArtColors.silverDark),
-      _ => (AppColors.ochreDeep, AppColors.ink),
-    };
-    final r = w * 0.055;
-    if (rank >= 5) {
-      final laurel = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = w * 0.02
-        ..strokeCap = StrokeCap.round
-        ..color = ArtColors.laurel;
-      final box = Rect.fromCircle(center: c, radius: r * 1.8);
-      canvas.drawArc(box, math.pi * 0.55, math.pi * 0.75, false, laurel);
-      canvas.drawArc(box, math.pi * 1.7, math.pi * 0.75, false, laurel);
-    }
-    canvas.drawCircle(c, r, Paint()..color = metal.$2);
-    canvas.drawCircle(c.translate(-r * 0.12, -r * 0.12), r * 0.82, Paint()..color = metal.$1);
-    canvas.drawCircle(c.translate(-r * 0.3, -r * 0.3), r * 0.22,
-        Paint()..color = AppColors.paperHigh.withValues(alpha: 0.55));
-    canvas.drawCircle(
-      c,
-      r,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = w * 0.01
-        ..color = AppColors.ink.withValues(alpha: 0.7),
-    );
-  }
+  void _paintFibula(Canvas canvas, double w, double h, Offset c) =>
+      paintRankFibula(canvas, c, w * 0.055, rank, w * 0.01);
 
   // ─── Cabeza y cara ───
   Color get _skinColor => weary
       ? ArtColors.skinWeary
       : (_isMale ? ArtColors.skin : ArtColors.skinLight);
 
-  void _paintHead(Canvas canvas, double w, double h, Offset c, double r,
-      bool blinking) {
+  void _paintHead(
+      Canvas canvas, double w, double h, Offset c, double r, bool blinking) {
     final skin = Paint()..color = _skinColor;
     final shade = Paint()..color = ArtColors.skinShade;
 
@@ -406,11 +527,16 @@ class MessengerPainter extends CustomPainter {
   }
 
   void _paintHair(Canvas canvas, Offset c, double r) {
-    final hair = Paint()..color = _isMale ? ArtColors.hairLight : ArtColors.hairDark;
+    final hair = Paint()
+      ..color = _isMale ? ArtColors.hairLight : ArtColors.hairDark;
     if (_isMale) {
       // Pelo corto con rulos: un casquete y bucles sobre la frente.
-      canvas.drawArc(Rect.fromCircle(center: c.translate(0, -r * 0.05), radius: r * 1.04),
-          math.pi * 1.05, math.pi * 0.9, true, hair);
+      canvas.drawArc(
+          Rect.fromCircle(center: c.translate(0, -r * 0.05), radius: r * 1.04),
+          math.pi * 1.05,
+          math.pi * 0.9,
+          true,
+          hair);
       for (var i = 0; i < 5; i++) {
         final x = -r * 0.62 + i * r * 0.31;
         canvas.drawCircle(c.translate(x, -r * 0.62 + (i.isOdd ? r * 0.05 : 0)),
@@ -420,10 +546,14 @@ class MessengerPainter extends CustomPainter {
       // Raya al medio y pelo recogido.
       final top = Path()
         ..moveTo(c.dx - r * 1.0, c.dy - r * 0.05)
-        ..quadraticBezierTo(c.dx - r * 0.9, c.dy - r * 1.15, c.dx, c.dy - r * 1.08)
-        ..quadraticBezierTo(c.dx + r * 0.9, c.dy - r * 1.15, c.dx + r * 1.0, c.dy - r * 0.05)
-        ..quadraticBezierTo(c.dx + r * 0.6, c.dy - r * 0.62, c.dx, c.dy - r * 0.7)
-        ..quadraticBezierTo(c.dx - r * 0.6, c.dy - r * 0.62, c.dx - r * 1.0, c.dy - r * 0.05)
+        ..quadraticBezierTo(
+            c.dx - r * 0.9, c.dy - r * 1.15, c.dx, c.dy - r * 1.08)
+        ..quadraticBezierTo(
+            c.dx + r * 0.9, c.dy - r * 1.15, c.dx + r * 1.0, c.dy - r * 0.05)
+        ..quadraticBezierTo(
+            c.dx + r * 0.6, c.dy - r * 0.62, c.dx, c.dy - r * 0.7)
+        ..quadraticBezierTo(
+            c.dx - r * 0.6, c.dy - r * 0.62, c.dx - r * 1.0, c.dy - r * 0.05)
         ..close();
       canvas.drawPath(top, hair);
     }
@@ -442,7 +572,8 @@ class MessengerPainter extends CustomPainter {
     for (final side in [-1.0, 1.0]) {
       final e = Offset(c.dx + side * eyeDx, eyeY);
       if (blinking) {
-        canvas.drawLine(e.translate(-r * 0.13, 0), e.translate(r * 0.13, 0), ink);
+        canvas.drawLine(
+            e.translate(-r * 0.13, 0), e.translate(r * 0.13, 0), ink);
       } else {
         canvas.drawOval(
             Rect.fromCenter(
@@ -458,8 +589,13 @@ class MessengerPainter extends CustomPainter {
       if (mood == MessengerMood.tired) {
         // Ojeras.
         canvas.drawArc(
-            Rect.fromCenter(center: e.translate(0, r * 0.14), width: r * 0.26, height: r * 0.12),
-            0, math.pi, false,
+            Rect.fromCenter(
+                center: e.translate(0, r * 0.14),
+                width: r * 0.26,
+                height: r * 0.12),
+            0,
+            math.pi,
+            false,
             Paint()
               ..color = ArtColors.skinShade
               ..style = PaintingStyle.stroke
@@ -480,7 +616,8 @@ class MessengerPainter extends CustomPainter {
     }
 
     // Nariz: una sombra corta.
-    canvas.drawLine(Offset(c.dx + r * 0.04, c.dy + r * 0.15),
+    canvas.drawLine(
+        Offset(c.dx + r * 0.04, c.dy + r * 0.15),
         Offset(c.dx + r * 0.1, c.dy + r * 0.38),
         Paint()
           ..color = ArtColors.skinShade
@@ -507,8 +644,8 @@ class MessengerPainter extends CustomPainter {
         mouth);
     if (mood == MessengerMood.content) {
       for (final side in [-1.0, 1.0]) {
-        canvas.drawCircle(Offset(c.dx + side * r * 0.6, c.dy + r * 0.42), r * 0.16,
-            Paint()..color = ArtColors.blush);
+        canvas.drawCircle(Offset(c.dx + side * r * 0.6, c.dy + r * 0.42),
+            r * 0.16, Paint()..color = ArtColors.blush);
       }
     }
   }
@@ -522,8 +659,10 @@ class MessengerPainter extends CustomPainter {
 
     // Alas del dios mensajero (rango 4-5), detrás de la copa.
     if (rank >= 4) {
-      final wing = Paint()..color = rank >= 5 ? AppColors.ochreDeep : AppColors.paper;
-      final wingShade = Paint()..color = rank >= 5 ? AppColors.ink : ArtColors.stoneShade;
+      final wing = Paint()
+        ..color = rank >= 5 ? AppColors.ochreDeep : AppColors.paper;
+      final wingShade = Paint()
+        ..color = rank >= 5 ? AppColors.ink : ArtColors.stoneShade;
       for (final side in [-1.0, 1.0]) {
         final base = Offset(c.dx + side * r * 0.62, brimY - r * 0.35);
         for (var i = 0; i < 3; i++) {
@@ -531,8 +670,8 @@ class MessengerPainter extends CustomPainter {
           final tip = base.translate(side * len, -len * 0.5 + i * r * 0.16);
           final feather = Path()
             ..moveTo(base.dx, base.dy + i * r * 0.12)
-            ..quadraticBezierTo(base.dx + side * len * 0.5, tip.dy - r * 0.12,
-                tip.dx, tip.dy)
+            ..quadraticBezierTo(
+                base.dx + side * len * 0.5, tip.dy - r * 0.12, tip.dx, tip.dy)
             ..quadraticBezierTo(base.dx + side * len * 0.6, tip.dy + r * 0.16,
                 base.dx, base.dy + i * r * 0.12 + r * 0.12)
             ..close();
@@ -543,9 +682,12 @@ class MessengerPainter extends CustomPainter {
 
     // Copa baja y redondeada.
     final crown = Rect.fromCenter(
-        center: Offset(c.dx, brimY - r * 0.28), width: r * 1.3, height: r * 0.8);
+        center: Offset(c.dx, brimY - r * 0.28),
+        width: r * 1.3,
+        height: r * 0.8);
     canvas.drawArc(crown, math.pi, math.pi, true, felt);
-    canvas.drawRect(Rect.fromLTWH(crown.left, crown.center.dy, crown.width, r * 0.3), felt);
+    canvas.drawRect(
+        Rect.fromLTWH(crown.left, crown.center.dy, crown.width, r * 0.3), felt);
     canvas.drawArc(crown, math.pi * 1.5, math.pi * 0.5, true, feltDark);
 
     // Banda (rango 3+): cuero, bronce o oro.
@@ -556,13 +698,16 @@ class MessengerPainter extends CustomPainter {
         _ => AppColors.ochreDeep,
       };
       canvas.drawRect(
-          Rect.fromLTWH(crown.left, crown.center.dy + r * 0.08, crown.width, r * 0.16),
+          Rect.fromLTWH(
+              crown.left, crown.center.dy + r * 0.08, crown.width, r * 0.16),
           Paint()..color = band);
     }
 
     // Ala ancha.
     final brim = Rect.fromCenter(
-        center: Offset(c.dx, brimY + r * 0.02), width: r * 2.7, height: r * 0.5);
+        center: Offset(c.dx, brimY + r * 0.02),
+        width: r * 2.7,
+        height: r * 0.5);
     canvas.drawOval(brim, feltDark);
     canvas.drawOval(brim.translate(0, -r * 0.06), felt);
   }

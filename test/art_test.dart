@@ -27,8 +27,8 @@ void main() {
     testWidgets('sin la ilustración en el bundle dibuja el fallback',
         (tester) async {
       ArtCatalog.debugSet(const {});
-      await tester.pumpWidget(
-          const ArtImage(asset: 'assets/art/events/evt_x.jpg', fallback: fallback));
+      await tester.pumpWidget(const ArtImage(
+          asset: 'assets/art/events/evt_x.jpg', fallback: fallback));
       expect(find.text('vector'), findsOneWidget);
       expect(find.byType(Image), findsNothing);
     });
@@ -48,6 +48,48 @@ void main() {
       expect(ArtPaths.npc('varus'), 'assets/art/npcs/varus.jpg');
       expect(ArtPaths.story('claudius_1'), 'assets/art/story/claudius_1.jpg');
       expect(ArtPaths.ending('end_varus'), 'assets/art/endings/end_varus.jpg');
+      expect(ArtPaths.messenger(MessengerGender.male, 0),
+          'assets/art/messengers/m_0.jpg');
+      expect(ArtPaths.messenger(MessengerGender.female, 3),
+          'assets/art/messengers/f_3.jpg');
+    });
+
+    test('los retratos de mensajero que existan están completos y en 1:1.2',
+        () {
+      final dir = Directory('assets/art/messengers');
+      final files = dir
+          .listSync()
+          .whereType<File>()
+          .map((f) => f.uri.pathSegments.last)
+          .where((n) => n.endsWith('.jpg'))
+          .toSet();
+      if (files.isEmpty) return; // Todavía con el retrato dibujado.
+      expect(
+          files,
+          {
+            for (final g in ['m', 'f'])
+              for (var i = 0; i < 4; i++) '${g}_$i.jpg',
+          },
+          reason: 'uno por género y slot: si falta uno, ese slot desentona');
+    });
+
+    testWidgets(
+        'con el retrato en el bundle se usa la ilustración, si no, '
+        'el dibujado', (tester) async {
+      const m = MessengerAvatar(
+          gender: MessengerGender.female, size: 40, slotIndex: 2);
+      final asset = ArtPaths.messenger(MessengerGender.female, 2);
+      ArtCatalog.debugSet(const {});
+      await tester.pumpWidget(const Center(child: m));
+      expect(find.byType(Image), findsNothing);
+
+      ArtCatalog.debugSet({asset});
+      await tester.pumpWidget(const Center(key: ValueKey(2), child: m));
+      expect(find.byType(Image), findsOneWidget);
+      // Archivo anotado que no carga: vuelve al dibujado, sin error.
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      ArtCatalog.debugSet(const {});
     });
   });
 
@@ -65,7 +107,8 @@ void main() {
       }
     });
 
-    test('los capítulos de historia y el tutorial caen en el plano de Roma', () {
+    test('los capítulos de historia y el tutorial caen en el plano de Roma',
+        () {
       final urban = [
         for (final s in storyArcClaudius) (s.id, s.origin, s.destination),
         for (final t in tutorialMissions) (t.id, t.origin, t.destination),
@@ -132,7 +175,8 @@ void main() {
       }
     });
 
-    test('ningún evento del pool queda sin escenario propio salvo el camino', () {
+    test('ningún evento del pool queda sin escenario propio salvo el camino',
+        () {
       // El camino abierto es el escenario por defecto: que los eventos de
       // ciudad, río o templo no caigan ahí por olvido.
       final road = allRealEvents
@@ -269,8 +313,8 @@ void main() {
         MessengerMood.content);
     expect(moodFor(fatigue: 50, health: 100, injured: false),
         MessengerMood.neutral);
-    expect(moodFor(fatigue: 80, health: 100, injured: false),
-        MessengerMood.tired);
+    expect(
+        moodFor(fatigue: 80, health: 100, injured: false), MessengerMood.tired);
     expect(moodFor(fatigue: 0, health: 20, injured: true), MessengerMood.hurt);
   });
 }

@@ -22,6 +22,9 @@ Punto de partida para un chat nuevo. Los números de diseño viven en `docs/GDD_
 
 - El botón de ruta del herido muestra "Herido: descansa ~X h o cúrate" (`Messenger.injuryRestLeft`). La recuperación del libre se avisa en la tarjeta "Pasó mientras no estabas" del Home (`RestRecovery`, desde 10 puntos o al curarse). El aviso se acumula entre recargas del Home (`HomeNotifier._awayEvents/_awayRested`) y se borra al pasar a segundo plano.
 
+- Avisos de decisión (2026-11-30): título "Mensajero · rumbo a X", recordatorio 15 min antes de la auto-resolución, fuera del cupo de 4/día, agrupados por mensajero, número en el ícono de iOS (canal `cursus/badge`), ícono monocromo en Android (`ic_stat_cursus`). La pantalla de decisión muestra retrato, nombre y destino.
+- Retratos de mensajeros (2026-11-30): `MessengerAvatar` usa `assets/art/messengers/<m|f>_<slot>.jpg` si está, con fíbula de rango, herido y agotado encima; si no, el dibujado. **Falta generar los 8** con los prompts de `docs/ART_PROMPTS.md` §7b y pasarlos por `tool/process_art.py messenger`.
+
 ## Tienda iOS (auditado 2026-11-27)
 
 Bundle `com.oraki.cursus` (Team RZGQPAGH53), como los otros juegos de Oraki. Al abrir: splash nativo de Oraki → `BrandIntroGate` (1,9 s, copiada de Grand Dojo) → splash del juego.

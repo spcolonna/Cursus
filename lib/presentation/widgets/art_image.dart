@@ -7,6 +7,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../domain/entities/entities.dart' show MessengerGender;
 import '../theme/motion.dart';
 
 /// Dónde va cada ilustración.
@@ -18,6 +19,12 @@ class ArtPaths {
   static String story(String storyId) => 'assets/art/story/$storyId.jpg';
   static String npc(String npcId) => 'assets/art/npcs/$npcId.jpg';
   static String ending(String endingId) => 'assets/art/endings/$endingId.jpg';
+
+  /// Retrato del mensajero: uno por género y slot (los 4 de un jugador nunca
+  /// comparten cara).
+  static String messenger(MessengerGender gender, int slotIndex) =>
+      'assets/art/messengers/${gender == MessengerGender.female ? 'f' : 'm'}'
+      '_${slotIndex.clamp(0, 3)}.jpg';
 }
 
 /// Qué ilustraciones vinieron en el bundle. Se carga una vez al arrancar;

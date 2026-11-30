@@ -7,7 +7,7 @@ la comprime y la guarda con el nombre que busca ArtCatalog.
     python3 tool/process_art.py <imagen> <tipo> <id> [--focus 0.0-1.0]
 
 Tipos: scene, event (1080×1920 JPG), title (1290×2796 JPG, portada), story (1680×720 JPG), ending
-(1080×1350 JPG), npc (768×768 JPG),
+(1080×1350 JPG), npc (768×768 JPG), messenger (640×768 JPG, m_0…f_3),
 feature (1024×500 JPG), key_iphone (1290×2796 JPG), key_ipad (2048×2732 JPG),
 icon (1024×1024 PNG). --focus mueve el recorte vertical (0 = arriba,
 0.5 = centro, 1 = abajo); útil para no cortar la cabeza de un retrato.
@@ -26,6 +26,8 @@ KINDS = {
     'story': ('assets/art/story/{id}.jpg', (1680, 720)),
     'ending': ('assets/art/endings/{id}.jpg', (1080, 1350)),
     'npc': ('assets/art/npcs/{id}.jpg', (768, 768)),
+    # Retrato del mensajero (m_0…m_3, f_0…f_3): 1:1.2, como MessengerAvatar.
+    'messenger': ('assets/art/messengers/{id}.jpg', (640, 768)),
     'feature': ('assets/store/feature_graphic.jpg', (1024, 500)),
     'key_iphone': ('assets/store/key_art_iphone.jpg', (1290, 2796)),
     'key_ipad': ('assets/store/key_art_ipad.jpg', (2048, 2732)),
