@@ -4,6 +4,7 @@
 // Acá viven las reglas de QUÉ se avisa y CUÁNDO — sin nada de Flutter.
 
 import 'domain_strings.dart';
+import 'entities.dart' show Mission;
 
 /// Tipos de aviso, en orden de valor para el jugador (GDD §4.1).
 enum NotificationKind {
@@ -28,6 +29,10 @@ extension NotificationKindX on NotificationKind {
   /// Los eventos de una misión ya aceptada pueden sonar de noche: el jugador
   /// eligió salir a esa hora. El resto respeta el silencio nocturno.
   bool get ignoresQuietHours => this == NotificationKind.event;
+
+  /// Las decisiones no entran en el cupo diario: son el corazón del juego y,
+  /// con varios mensajeros, el cupo dejaba eventos sin aviso.
+  bool get countsTowardDailyCap => this != NotificationKind.event;
 }
 
 /// Estado del permiso del sistema operativo.
@@ -76,13 +81,18 @@ class ScheduledNotification {
 /// resuelva solo, con la opción más segura y a resultado parcial (GDD §4.2).
 const int kDecisionWindowMinutes = 60;
 
+/// Minutos antes de la auto-resolución en que se recuerda una decisión
+/// pendiente (si para entonces sigue sin resolver).
+const int kEventReminderMinutes = 15;
+
 // ─── Reglas de horario ────────────────────────────────────────────────────────
 
 /// Silencio nocturno: nada suena entre las 22:00 y las 08:00.
 const int kQuietStartHour = 22;
 const int kQuietEndHour = 8;
 
-/// Máximo de avisos por día (GDD §4.1).
+/// Máximo de avisos por día (GDD §4.1), sin contar las decisiones
+/// (ver [NotificationKindX.countsTowardDailyCap]).
 const int kMaxNotificationsPerDay = 4;
 
 /// Tope de notificaciones pendientes. iOS descarta todo lo que pase de 64
@@ -101,6 +111,26 @@ DateTime applyQuietHours(DateTime when, NotificationKind kind) {
       ? DateTime(when.year, when.month, when.day + 1, kQuietEndHour)
       : DateTime(when.year, when.month, when.day, kQuietEndHour);
   return target;
+}
+
+// ─── Número en el ícono de la app ─────────────────────────────────────────────
+
+/// Decisiones esperando ahora: una por misión, la que bloquea el viaje.
+int pendingDecisions(Iterable<Mission> missions, DateTime now) =>
+    missions.where((m) => m.blockingEventAt(now) != null).length;
+
+/// Número que deja en el ícono cada aviso de evento futuro, por id de evento.
+/// Cuenta lo que ya espera más los eventos que llegan antes. Solo el próximo
+/// evento de cada misión libre: los demás llegan con el viaje congelado por
+/// el anterior y no suman una decisión nueva.
+Map<String, int> eventBadgeNumbers(Iterable<Mission> missions, DateTime now) {
+  final next = [
+    for (final m in missions)
+      if (m.blockingEventAt(now) == null && m.nextUpcomingEventAt(now) != null)
+        m.nextUpcomingEventAt(now)!,
+  ]..sort((a, b) => a.triggersAt.compareTo(b.triggersAt));
+  final base = pendingDecisions(missions, now);
+  return {for (var i = 0; i < next.length; i++) next[i].id: base + i + 1};
 }
 
 // ─── Recordatorios (ocioso y contratos) ───────────────────────────────────────

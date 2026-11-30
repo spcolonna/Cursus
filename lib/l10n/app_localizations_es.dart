@@ -28,11 +28,23 @@ class AppLocalizationsEs extends AppLocalizations {
       'Avisos de eventos en la ruta y entregas listas.';
 
   @override
-  String get notifEventTitle => 'Algo pasó en el camino';
+  String notifEventTitle(String messenger, String place) {
+    return '$messenger · rumbo a $place';
+  }
 
   @override
-  String notifEventBody(String messenger, String event) {
-    return '$messenger necesita una decisión: $event.';
+  String notifEventBody(String event, int minutes) {
+    return '$event. Decide en $minutes min o se resuelve solo.';
+  }
+
+  @override
+  String notifEventReminderTitle(String messenger) {
+    return '$messenger sigue esperando';
+  }
+
+  @override
+  String notifEventReminderBody(String event, int minutes) {
+    return '$event: quedan $minutes min antes de que se resuelva solo.';
   }
 
   @override
@@ -1470,6 +1482,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get eventCritical => 'EVENTO CRÍTICO';
+
+  @override
+  String eventBoundFor(String place) {
+    return 'rumbo a $place';
+  }
 
   @override
   String get eventResolving => 'Resolviendo...';

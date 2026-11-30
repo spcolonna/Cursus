@@ -35,6 +35,24 @@ import UserNotifications
         }
       }
     }
+
+    // Número del ícono: cuántas decisiones esperan (NotificationScheduler).
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "CursusBadge") {
+      let channel = FlutterMethodChannel(
+        name: "cursus/badge", binaryMessenger: registrar.messenger())
+      channel.setMethodCallHandler { call, result in
+        guard call.method == "set", let count = call.arguments as? Int else {
+          result(FlutterMethodNotImplemented)
+          return
+        }
+        if #available(iOS 16.0, *) {
+          UNUserNotificationCenter.current().setBadgeCount(count) { _ in }
+        } else {
+          UIApplication.shared.applicationIconBadgeNumber = count
+        }
+        result(nil)
+      }
+    }
   }
 
   /// Identificador único de este encendido del teléfono (cambia al

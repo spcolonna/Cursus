@@ -9,15 +9,46 @@
   "languageEnglish": "English",
   "notifChannelName": "El camino",
   "notifChannelDescription": "Avisos de eventos en la ruta y entregas listas.",
-  "notifEventTitle": "Algo pasó en el camino",
-  "notifEventBody": "{messenger} necesita una decisión: {event}.",
-  "@notifEventBody": {
+  "notifEventTitle": "{messenger} · rumbo a {place}",
+  "@notifEventTitle": {
+    "description": "Título del aviso de decisión: quién y hacia dónde va",
     "placeholders": {
       "messenger": {
         "type": "String"
       },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "notifEventBody": "{event}. Decide en {minutes} min o se resuelve solo.",
+  "@notifEventBody": {
+    "placeholders": {
       "event": {
         "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "notifEventReminderTitle": "{messenger} sigue esperando",
+  "@notifEventReminderTitle": {
+    "description": "Recordatorio antes de que el evento se resuelva solo",
+    "placeholders": {
+      "messenger": {
+        "type": "String"
+      }
+    }
+  },
+  "notifEventReminderBody": "{event}: quedan {minutes} min antes de que se resuelva solo.",
+  "@notifEventReminderBody": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
       }
     }
   },
@@ -1206,6 +1237,15 @@
   "eventBack": "VOLVER",
   "eventWhatDoYouDo": "¿QUÉ HACES?",
   "eventCritical": "EVENTO CRÍTICO",
+  "eventBoundFor": "rumbo a {place}",
+  "@eventBoundFor": {
+    "description": "Debajo del nombre del mensajero en la pantalla de decisión",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
   "eventResolving": "Resolviendo...",
   "eventPickOption": "ELIGE UNA OPCIÓN",
   "eventConfirm": "CONFIRMAR DECISIÓN",

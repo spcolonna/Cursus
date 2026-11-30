@@ -91,7 +91,13 @@ abstract class NotificationScheduler {
   /// Deja programados los avisos de [mission]: los próximos eventos y la
   /// entrega. Reemplaza lo que hubiera de esa misión — se llama tanto al
   /// aceptarla como cada vez que se corre el reloj (resolver, adelantar).
-  Future<void> syncMission(Mission mission, {required String messengerName});
+  /// [badges] es el número que deja en el ícono cada aviso de evento, por id
+  /// de evento (ver `eventBadgeNumbers`).
+  Future<void> syncMission(Mission mission,
+      {required String messengerName, Map<String, int> badges = const {}});
+
+  /// Número de decisiones esperando en el ícono de la app (iOS).
+  Future<void> setBadge(int count);
 
   Future<void> cancelMission(String missionId);
 

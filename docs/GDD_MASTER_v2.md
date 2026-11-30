@@ -137,12 +137,12 @@ Diseño del ciclo de 3-4 sesiones diarias. La materia prima ya existe (timers re
 
 Locales primero (`flutter_local_notifications`), FCM cuando haya backend. Triggers, en orden de valor:
 
-1. **"⚠️ Algo pasó en el camino"** — llegó un evento (el disparador n.º 1 de sesión).
+1. **"Marco · rumbo a Ostia"** — llegó un evento (el disparador n.º 1 de sesión): quién, hacia dónde, qué pasó y cuánto queda para decidir. Recordatorio 15 min antes de la auto-resolución si sigue sin resolver. Agrupados por mensajero; el ícono de la app muestra cuántas decisiones esperan.
 2. **"📦 Tu entrega está lista"** — misión al 100%, esperando el botón ENTREGAR.
 3. **"💤 Tu mensajero está ocioso"** — sin misión activa hace más de 2h (solo horario diurno).
 4. **"📜 El tablón del gremio renueva a medianoche"** — contratos diarios incompletos (una sola, ~20:00 local).
 
-Reglas: máximo 4/día, nunca entre 22:00 y 8:00 (salvo la de evento si el jugador inició una misión nocturna), opt-out granular en ajustes. El pedido de permiso se hace **con contexto narrativo** (ver §7).
+Reglas: máximo 4/día sin contar las decisiones (con varios mensajeros el cupo las dejaba sin aviso), nunca entre 22:00 y 8:00 (salvo la de evento si el jugador inició una misión nocturna), opt-out granular en ajustes. El pedido de permiso se hace **con contexto narrativo** (ver §7).
 
 ### 4.2 Auto-resolución de eventos
 

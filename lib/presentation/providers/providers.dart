@@ -481,11 +481,22 @@ class HomeNotifier extends AsyncNotifier<HomeState> {
       for (final slot in current.slots)
         if (slot.activeMission != null) slot.activeMission!.id,
     });
+    final now = GameClock.now();
+    final missions = [
+      for (final slot in current.slots)
+        if (slot.activeMission != null) slot.activeMission!,
+    ];
+    final badges = eventBadgeNumbers(missions, now);
     for (final slot in current.slots) {
       final mission = slot.activeMission;
       if (mission == null) continue;
-      await scheduler.syncMission(mission, messengerName: slot.messenger.name);
+      await scheduler.syncMission(mission,
+          messengerName: slot.messenger.name, badges: badges);
     }
+    final prefs = await scheduler.getPrefs();
+    await scheduler.setBadge(prefs.allows(NotificationKind.event)
+        ? pendingDecisions(missions, now)
+        : 0);
     final idle = current.slots
         .where((s) =>
             s.activeMission == null &&

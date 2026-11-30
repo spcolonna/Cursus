@@ -12,7 +12,9 @@ import '../../../domain/entities/world.dart';
 import '../../../domain/usecases/forecast.dart';
 import '../../../domain/usecases/usecases.dart';
 import '../../widgets/event_scene.dart';
+import '../../widgets/messenger_avatar.dart';
 import '../../widgets/primeros_pasos.dart';
+import '../../../domain/entities/content_l10n.dart';
 import '../../../domain/entities/game_clock.dart';
 import '../../../l10n/app_localizations.dart';
 
@@ -316,6 +318,11 @@ class _DecisionView extends StatelessWidget {
           ),
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            // Quién decide: con varios mensajeros en ruta no era obvio.
+            if (messenger != null) ...[
+              _buildWho(context, messenger!),
+              const SizedBox(height: AppSpacing.md),
+            ],
             Text(event.title, style: AppTextStyles.heading(24)),
             const SizedBox(height: AppSpacing.sm),
             // La narrativa es el corazón del juego: se lee como una carta.
@@ -325,6 +332,23 @@ class _DecisionView extends StatelessWidget {
       ),
     );
   }
+
+  Widget _buildWho(BuildContext context, Messenger m) => Row(children: [
+        MessengerAvatar.from(m, size: 40),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(m.name,
+                style: AppTextStyles.ui(16,
+                    color: AppColors.ink, weight: FontWeight.bold)),
+            Text(
+                AppLocalizations.of(context)
+                    .eventBoundFor(ContentL10n.place(mission.destination)),
+                style: AppTextStyles.ui(13, color: AppColors.inkSoft)),
+          ]),
+        ),
+      ]);
 
   Widget _buildConfirmArea(BuildContext context) {
     final canConfirm = selected != null && !resolving;

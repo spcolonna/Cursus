@@ -134,17 +134,29 @@ abstract class AppLocalizations {
   /// **'Avisos de eventos en la ruta y entregas listas.'**
   String get notifChannelDescription;
 
-  /// No description provided for @notifEventTitle.
+  /// Título del aviso de decisión: quién y hacia dónde va
   ///
   /// In es, this message translates to:
-  /// **'Algo pasó en el camino'**
-  String get notifEventTitle;
+  /// **'{messenger} · rumbo a {place}'**
+  String notifEventTitle(String messenger, String place);
 
   /// No description provided for @notifEventBody.
   ///
   /// In es, this message translates to:
-  /// **'{messenger} necesita una decisión: {event}.'**
-  String notifEventBody(String messenger, String event);
+  /// **'{event}. Decide en {minutes} min o se resuelve solo.'**
+  String notifEventBody(String event, int minutes);
+
+  /// Recordatorio antes de que el evento se resuelva solo
+  ///
+  /// In es, this message translates to:
+  /// **'{messenger} sigue esperando'**
+  String notifEventReminderTitle(String messenger);
+
+  /// No description provided for @notifEventReminderBody.
+  ///
+  /// In es, this message translates to:
+  /// **'{event}: quedan {minutes} min antes de que se resuelva solo.'**
+  String notifEventReminderBody(String event, int minutes);
 
   /// No description provided for @notifDeliveryTitle.
   ///
@@ -2419,6 +2431,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'EVENTO CRÍTICO'**
   String get eventCritical;
+
+  /// Debajo del nombre del mensajero en la pantalla de decisión
+  ///
+  /// In es, this message translates to:
+  /// **'rumbo a {place}'**
+  String eventBoundFor(String place);
 
   /// No description provided for @eventResolving.
   ///

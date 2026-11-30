@@ -9,7 +9,10 @@
 // reprogramamos cada vez que el reloj de la misión se mueve.
 
 import 'dart:convert';
+import 'dart:io' show Platform;
 import 'dart:ui' show Locale;
+
+import 'package:flutter/services.dart' show MethodChannel;
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -29,6 +32,12 @@ const _registryKey = 'notification_registry_v1';
 
 /// Cuántos eventos futuros de una misma misión se programan por adelantado.
 const _eventsAheadPerMission = 2;
+
+/// Ícono monocromo de la barra de estado de Android (res/drawable).
+const _androidSmallIcon = 'ic_stat_cursus';
+
+/// Número del ícono de la app en iOS (AppDelegate.swift).
+const _badgeChannel = MethodChannel('cursus/badge');
 
 // v2: el canal suena con el motivo de Cursus. Android fija el sonido al
 // crear el canal, así que cambiarlo exige un id nuevo (y borrar el viejo).
@@ -72,7 +81,7 @@ class LocalNotificationService implements NotificationScheduler {
 
     await _plugin.initialize(
       settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        android: AndroidInitializationSettings(_androidSmallIcon),
         iOS: DarwinInitializationSettings(
           // El permiso se pide después, con contexto narrativo (GDD §7).
           requestAlertPermission: false,
@@ -204,7 +213,8 @@ class LocalNotificationService implements NotificationScheduler {
 
   @override
   Future<void> syncMission(Mission mission,
-      {required String messengerName}) async {
+      {required String messengerName,
+      Map<String, int> badges = const {}}) async {
     await init();
     await cancelMission(mission.id);
 
@@ -215,17 +225,39 @@ class LocalNotificationService implements NotificationScheduler {
     final now = GameClock.now();
     final ids = <int>[];
 
-    // Los próximos eventos, en orden y acotados: iOS no aguanta más.
+    // Los próximos eventos, en orden y acotados: iOS no aguanta más. Cada
+    // uno con su recordatorio antes de resolverse solo; el evento que ya
+    // está esperando solo necesita el recordatorio.
     if (prefs.allows(NotificationKind.event)) {
-      final upcoming = mission.upcomingEventsAt(now);
+      final place = ContentL10n.place(mission.destination);
+      final payload = 'event:${mission.id}:${mission.messengerId}';
+      final upcoming =
+          mission.upcomingEventsAt(now).take(_eventsAheadPerMission);
 
-      for (final event in upcoming.take(_eventsAheadPerMission)) {
+      for (final event in upcoming) {
         final id = await _schedule(
           kind: NotificationKind.event,
           when: event.triggersAt,
-          title: _l.notifEventTitle,
-          body: _l.notifEventBody(messengerName, event.title),
-          payload: 'event:${mission.id}:${mission.messengerId}',
+          title: _l.notifEventTitle(messengerName, place),
+          body: _l.notifEventBody(event.title,
+              event.deadlineAt.difference(event.triggersAt).inMinutes),
+          payload: payload,
+          group: mission.messengerId,
+          badge: badges[event.id],
+        );
+        if (id != null) ids.add(id);
+      }
+
+      final blocking = mission.blockingEventAt(now);
+      for (final event in [if (blocking != null) blocking, ...upcoming]) {
+        final id = await _schedule(
+          kind: NotificationKind.event,
+          when: event.deadlineAt
+              .subtract(const Duration(minutes: kEventReminderMinutes)),
+          title: _l.notifEventReminderTitle(messengerName),
+          body: _l.notifEventReminderBody(event.title, kEventReminderMinutes),
+          payload: '$payload:remind',
+          group: mission.messengerId,
         );
         if (id != null) ids.add(id);
       }
@@ -243,6 +275,7 @@ class LocalNotificationService implements NotificationScheduler {
         body: _l.notifDeliveryBody(
             messengerName, ContentL10n.place(mission.destination)),
         payload: 'delivery:${mission.id}:${mission.messengerId}',
+        group: mission.messengerId,
       );
       if (id != null) ids.add(id);
     }
@@ -309,6 +342,17 @@ class LocalNotificationService implements NotificationScheduler {
   }
 
   @override
+  Future<void> setBadge(int count) async {
+    // En Android el lanzador pone su propio punto con los avisos visibles.
+    if (!Platform.isIOS) return;
+    try {
+      await _badgeChannel.invokeMethod<void>('set', count);
+    } catch (_) {
+      // Sin el canal nativo (otra plataforma, tests) no hay número.
+    }
+  }
+
+  @override
   Future<String?> launchPayload() async {
     await init();
     final details = await _plugin.getNotificationAppLaunchDetails();
@@ -371,14 +415,20 @@ class LocalNotificationService implements NotificationScheduler {
     required String body,
     required String payload,
     int? fixedId,
+    String? group,
+    int? badge,
   }) async {
     final at = applyQuietHours(when, kind);
     if (!at.isAfter(GameClock.now())) return null;
 
-    // Tope global: por debajo del límite de iOS y del cupo diario del GDD.
+    // Tope global: por debajo del límite de iOS y del cupo diario del GDD
+    // (que no cuenta las decisiones).
     final already = await _plugin.pendingNotificationRequests();
     if (already.length >= kMaxPendingNotifications) return null;
-    if (await _countForDay(at) >= kMaxNotificationsPerDay) return null;
+    if (kind.countsTowardDailyCap &&
+        await _countForDay(at) >= kMaxNotificationsPerDay) {
+      return null;
+    }
 
     final id = fixedId ?? _idFor(payload, at);
     await _plugin.zonedSchedule(
@@ -388,14 +438,18 @@ class LocalNotificationService implements NotificationScheduler {
       // El sistema dispara con el reloj del teléfono: pasamos la hora del
       // juego a la del dispositivo.
       scheduledDate: tz.TZDateTime.from(GameClock.toDevice(at), tz.local),
-      notificationDetails: _details(kind),
+      notificationDetails: _details(kind, group: group, badge: badge),
       androidScheduleMode: await _scheduleMode(),
       payload: '$payload|${at.toIso8601String()}',
     );
     return id;
   }
 
-  NotificationDetails _details(NotificationKind kind) => NotificationDetails(
+  /// [group] junta los avisos de un mismo mensajero; [badge] es el número
+  /// que queda en el ícono de la app en iOS (null = no lo toca).
+  NotificationDetails _details(NotificationKind kind,
+          {String? group, int? badge}) =>
+      NotificationDetails(
         android: AndroidNotificationDetails(
           _channelId,
           _l.notifChannelName,
@@ -403,6 +457,8 @@ class LocalNotificationService implements NotificationScheduler {
           importance: Importance.high,
           priority: Priority.high,
           category: AndroidNotificationCategory.reminder,
+          icon: _androidSmallIcon,
+          groupKey: group == null ? null : 'cursus.messenger.$group',
           sound: const RawResourceAndroidNotificationSound(notificationSoundAndroid),
         ),
         iOS: DarwinNotificationDetails(
@@ -410,15 +466,17 @@ class LocalNotificationService implements NotificationScheduler {
           presentBadge: true,
           presentSound: true,
           sound: notificationSoundIos,
-          threadIdentifier: kind.name,
+          badgeNumber: badge,
+          threadIdentifier: group == null ? kind.name : 'messenger-$group',
         ),
       );
 
-  /// Cuántos avisos ya hay programados para el mismo día que [day].
+  /// Cuántos avisos del cupo diario ya hay programados para el día de [day].
   Future<int> _countForDay(DateTime day) async {
     final requests = await _plugin.pendingNotificationRequests();
     var count = 0;
     for (final r in requests) {
+      if (!_kindFromPayload(r.payload).countsTowardDailyCap) continue;
       final at = _timeFromPayload(r.payload);
       if (at == null) continue;
       if (at.year == day.year && at.month == day.month && at.day == day.day) {
