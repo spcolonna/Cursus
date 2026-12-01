@@ -50,6 +50,7 @@ class ShopItem {
   final int?
       dinariosReward; // if category == aureosPacks, how many aureos given
   final int? aureosReward;
+
   /// Solo se vende con este flag de historia (premio de un final).
   final String? requiredFlag;
 
@@ -67,7 +68,6 @@ class ShopItem {
     this.requiredFlag,
   });
 }
-
 
 // ─── Textos de cada item (por id) ──────────────────────────────────────────────
 extension ShopItemText on ShopItem {
@@ -295,16 +295,38 @@ final shopCatalogue = <ShopItem>[
   ),
 ];
 
+// ─── Pack que cubre lo que falta ──────────────────────────────────────────────
+/// El pack de Aureos más barato que cubre [missing]; si ninguno alcanza, el
+/// más grande. Es el que la tienda pone al frente cuando no alcanza para algo.
+ShopItem aureosPackFor(int missing) {
+  final packs = shopCatalogue
+      .where((i) => i.category == ShopCategory.aureosPacks)
+      .toList()
+    ..sort((a, b) => a.price.compareTo(b.price));
+  return packs.firstWhere((p) => (p.aureosReward ?? 0) >= missing,
+      orElse: () => packs.last);
+}
+
 // ─── Shop Screen ──────────────────────────────────────────────────────────────
 class ShopScreen extends ConsumerStatefulWidget {
-  const ShopScreen({super.key});
+  /// Aureos que hacen falta para lo que el jugador quiso comprar afuera
+  /// (por ejemplo, un mensajero nuevo). Abre en los packs con el que alcanza
+  /// marcado.
+  final int? needAureos;
+  const ShopScreen({super.key, this.needAureos});
   @override
   ConsumerState<ShopScreen> createState() => _ShopScreenState();
 }
 
 class _ShopScreenState extends ConsumerState<ShopScreen> {
-  ShopCategory _activeTab = ShopCategory.boosters;
+  late ShopCategory _activeTab = widget.needAureos != null
+      ? ShopCategory.aureosPacks
+      : ShopCategory.boosters;
   String? _purchasedId;
+
+  /// Aureos que necesita el jugador para lo que quiso comprar (null: nada).
+  late int? _needAureos = widget.needAureos;
+  final _recommendedKey = GlobalKey();
 
   /// Mensajero que recibe el efecto (pociones, manuales, boosts).
   String? _targetId;
@@ -314,7 +336,11 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeSpotlight());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // Si llegó por falta de Aureos, el foco es el pack: sin tutorial encima.
+      if (_needAureos == null) _maybeSpotlight();
+    });
+    if (_needAureos != null) _scrollToRecommended();
     _iapSub = ref.read(iapServiceProvider).updates.listen(_onIapUpdate);
   }
 
@@ -322,6 +348,30 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
   void dispose() {
     _iapSub?.cancel();
     super.dispose();
+  }
+
+  /// No alcanzan los Aureos para algo que cuesta [cost]: pasa a los packs y
+  /// pone al frente el que alcanza.
+  void _nudgeAureos(int cost, {required String source}) {
+    final have = ref.read(homeProvider).valueOrNull?.messenger?.aureos ?? 0;
+    final pack = aureosPackFor(cost - have);
+    ref.read(analyticsProvider).track(AnalyticsEvent.shopNudge(
+        source: source, missing: cost - have, packId: pack.id));
+    setState(() {
+      _needAureos = cost;
+      _activeTab = ShopCategory.aureosPacks;
+    });
+    _scrollToRecommended();
+  }
+
+  void _scrollToRecommended() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _recommendedKey.currentContext;
+      if (ctx != null && mounted) {
+        Scrollable.ensureVisible(ctx,
+            alignment: 0.3, duration: AppMotion.of(context, AppMotion.base));
+      }
+    });
   }
 
   /// La tienda confirmó, dejó pendiente, canceló o falló una compra.
@@ -391,6 +441,21 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
     final showTarget = (home?.slots.length ?? 0) > 1 &&
         (_activeTab == ShopCategory.boosters ||
             _activeTab == ShopCategory.skills);
+    // Falta de Aureos: cuánto falta y qué pack lo cubre (solo en los packs).
+    final need = _activeTab == ShopCategory.aureosPacks ? _needAureos : null;
+    final missing =
+        need == null || messenger == null ? null : need - messenger.aureos;
+    final recommendedId =
+        missing != null && missing > 0 ? aureosPackFor(missing).id : null;
+    final banner = missing == null
+        ? null
+        : _NeedAureosBanner(
+            missing: missing,
+            onBack: widget.needAureos != null
+                ? () => Navigator.of(context).pop()
+                : null,
+          );
+    final offset = banner == null ? 0 : 1;
 
     return GradientScaffold(
       body: SafeArea(
@@ -409,23 +474,33 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
           Expanded(
             child: ListView.builder(
               padding: const EdgeInsets.fromLTRB(14, 12, 14, 32),
-              itemCount: items.length,
-              itemBuilder: (_, i) => Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: _ShopCard(
-                  item: items[i],
-                  messenger: messenger,
-                  price: _priceFor(items[i], target),
-                  storePrice: ref
-                      .read(iapServiceProvider)
-                      .localizedPrice(items[i].id),
-                  justBought: _purchasedId == items[i].id,
-                  onBuy: () => _buy(items[i], target),
-                )
-                    .animate(delay: AppMotion.stagger * i.clamp(0, 8))
-                    .fadeIn(duration: AppMotion.of(context, AppMotion.base))
-                    .slideY(begin: 0.08, end: 0),
-              ),
+              itemCount: items.length + offset,
+              itemBuilder: (_, j) {
+                if (j < offset) {
+                  return Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: banner);
+                }
+                final i = j - offset;
+                return Padding(
+                  key: items[i].id == recommendedId ? _recommendedKey : null,
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: _ShopCard(
+                    item: items[i],
+                    recommended: items[i].id == recommendedId,
+                    messenger: messenger,
+                    price: _priceFor(items[i], target),
+                    storePrice: ref
+                        .read(iapServiceProvider)
+                        .localizedPrice(items[i].id),
+                    justBought: _purchasedId == items[i].id,
+                    onBuy: () => _buy(items[i], target),
+                  )
+                      .animate(delay: AppMotion.stagger * i.clamp(0, 8))
+                      .fadeIn(duration: AppMotion.of(context, AppMotion.base))
+                      .slideY(begin: 0.08, end: 0),
+                );
+              },
             ),
           ),
         ]),
@@ -486,14 +561,14 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
       );
       if (ok != true || !mounted) return;
       if (messenger.aureos < aureosPrice) {
-        _showInsufficientFunds(PriceCurrency.aureos);
+        _showInsufficientFunds(PriceCurrency.aureos, aureosPrice);
         return;
       }
       payWithAureos = true;
       price = aureosPrice;
       currency = PriceCurrency.aureos;
     } else if (balance < price) {
-      _showInsufficientFunds(currency);
+      _showInsufficientFunds(currency, price);
       return;
     }
 
@@ -633,14 +708,14 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
             .shopSandbox(item.name(AppLocalizations.of(context))));
   }
 
-  void _showInsufficientFunds(PriceCurrency type) {
+  void _showInsufficientFunds(PriceCurrency type, int cost) {
     final l = AppLocalizations.of(context);
-    showGameSnack(
-        context,
-        type == PriceCurrency.denarios
-            ? l.shopNoDenarii
-            : l.shopNoAurei,
-        isError: true);
+    if (type == PriceCurrency.aureos) {
+      AppFeedback.denied();
+      _nudgeAureos(cost, source: 'shop');
+      return;
+    }
+    showGameSnack(context, l.shopNoDenarii, isError: true);
   }
 }
 
@@ -660,9 +735,7 @@ class _TopBar extends StatelessWidget {
                 color: AppColors.ochreDeep.withValues(alpha: 0.3), width: 2)),
         boxShadow: const [
           BoxShadow(
-              color: AppColors.shadowSoft,
-              blurRadius: 8,
-              offset: Offset(0, 2)),
+              color: AppColors.shadowSoft, blurRadius: 8, offset: Offset(0, 2)),
         ],
       ),
       child: Row(children: [
@@ -671,8 +744,7 @@ class _TopBar extends StatelessWidget {
         Expanded(
           child: Text(AppLocalizations.of(context).shopTitle,
               style: AppTextStyles.heading(18,
-                  color: AppColors.ochreDeep,
-                  letterSpacing: 1)),
+                  color: AppColors.ochreDeep, letterSpacing: 1)),
         ),
         // Wallet display
         if (messenger != null) ...[
@@ -732,14 +804,11 @@ class _TabRow extends StatelessWidget {
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(cat.icon,
                     size: 14,
-                    color:
-                        selected ? AppColors.ink : AppColors.inkSoft),
+                    color: selected ? AppColors.ink : AppColors.inkSoft),
                 const SizedBox(width: 6),
                 Text(cat.label(AppLocalizations.of(context)),
                     style: AppTextStyles.ui(13,
-                        color: selected
-                            ? AppColors.ink
-                            : AppColors.inkSoft,
+                        color: selected ? AppColors.ink : AppColors.inkSoft,
                         weight:
                             selected ? FontWeight.bold : FontWeight.normal)),
               ]),
@@ -786,8 +855,9 @@ class _TargetSelector extends StatelessWidget {
                     m.id == selectedId ? AppColors.paper : AppColors.paperDeep,
                 borderRadius: BorderRadius.circular(AppRadii.lg),
                 border: Border.all(
-                    color:
-                        m.id == selectedId ? AppColors.ochreDeep : AppColors.paperLine,
+                    color: m.id == selectedId
+                        ? AppColors.ochreDeep
+                        : AppColors.paperLine,
                     width: m.id == selectedId ? 2.5 : 1.5),
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -820,6 +890,9 @@ class _ShopCard extends StatelessWidget {
   /// Precio de la tienda en la moneda del jugador (solo dinero real).
   final String? storePrice;
   final bool justBought;
+
+  /// El pack que cubre lo que le falta al jugador: va marcado.
+  final bool recommended;
   final VoidCallback onBuy;
   const _ShopCard({
     required this.item,
@@ -827,6 +900,7 @@ class _ShopCard extends StatelessWidget {
     required this.price,
     this.storePrice,
     required this.justBought,
+    this.recommended = false,
     required this.onBuy,
   });
 
@@ -852,12 +926,14 @@ class _ShopCard extends StatelessWidget {
     final isRealMoney = item.currency == PriceCurrency.realMoney;
     final l = AppLocalizations.of(context);
 
-    return GameCard(
+    final card = GameCard(
       borderColor: justBought
           ? AppColors.verdigris
-          : item.isLimited
-              ? AppColors.cinnabar.withValues(alpha: 0.6)
-              : AppColors.paperLine,
+          : recommended
+              ? AppColors.ochreDeep
+              : item.isLimited
+                  ? AppColors.cinnabar.withValues(alpha: 0.6)
+                  : AppColors.paperLine,
       gradient: justBought ? AppGradients.verdigrisTint : null,
       child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
         // Icon box
@@ -887,7 +963,10 @@ class _ShopCard extends StatelessWidget {
                 child: Text(item.name(l),
                     style: AppTextStyles.ui(15, weight: FontWeight.bold)),
               ),
-              if (item.tag != null) _Tag(label: item.tag!, item: item),
+              if (recommended)
+                _Tag(label: l.shopRecommended, item: item)
+              else if (item.tag != null)
+                _Tag(label: item.tag!, item: item),
             ]),
             const SizedBox(height: 3),
             Text(item.description(l),
@@ -908,10 +987,12 @@ class _ShopCard extends StatelessWidget {
                   const SizedBox(width: 8),
                 ],
                 if (item.dinariosReward != null) ...[
-                  const Icon(Icons.toll, size: 12, color: AppColors.egyptianBlue),
+                  const Icon(Icons.toll,
+                      size: 12, color: AppColors.egyptianBlue),
                   const SizedBox(width: 3),
                   Text(l.rewardDenarii(item.dinariosReward!),
-                      style: AppTextStyles.ui(12, color: AppColors.egyptianBlue)),
+                      style:
+                          AppTextStyles.ui(12, color: AppColors.egyptianBlue)),
                 ],
               ]),
             ],
@@ -937,6 +1018,56 @@ class _ShopCard extends StatelessWidget {
           isRealMoney: isRealMoney,
           onTap: onBuy,
         ),
+      ]),
+    );
+    if (!recommended) return card;
+    // Un brillo al llegar para que el ojo vaya directo al pack.
+    return card.animate(delay: 350.ms).shimmer(
+        duration: AppMotion.of(context, 1200.ms),
+        color: AppColors.ochre.withValues(alpha: 0.35));
+  }
+}
+
+// ─── Aviso de Aureos que faltan ───────────────────────────────────────────────
+class _NeedAureosBanner extends StatelessWidget {
+  /// Aureos que faltan; 0 o menos = ya alcanza.
+  final int missing;
+
+  /// Vuelve adonde se quiso comprar (solo si se llegó desde afuera).
+  final VoidCallback? onBack;
+  const _NeedAureosBanner({required this.missing, this.onBack});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final done = missing <= 0;
+    final color = done ? AppColors.verdigris : AppColors.ochreDeep;
+    return GameCard(
+      borderColor: color,
+      child: Row(children: [
+        Icon(done ? Icons.check_circle : Icons.monetization_on,
+            color: color, size: 28),
+        const SizedBox(width: 12),
+        Expanded(
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(done ? l.shopEnoughAurei : l.shopNeedAureiTitle(missing),
+                style: AppTextStyles.ui(15, weight: FontWeight.bold)),
+            if (!done) ...[
+              const SizedBox(height: 3),
+              Text(l.shopNeedAureiBody, style: AppTextStyles.bodyMedium),
+            ],
+          ]),
+        ),
+        if (done && onBack != null) ...[
+          const SizedBox(width: 10),
+          GameButton(
+            label: l.shopBackToHire,
+            fontSize: 14,
+            variant: GameButtonVariant.secondary,
+            onTap: onBack,
+          ),
+        ],
       ]),
     );
   }
@@ -1043,7 +1174,8 @@ class _BuyButton extends StatelessWidget {
             gradient: canAfford ? gradient : AppGradients.disabled,
             borderRadius: BorderRadius.circular(AppRadii.xs),
             border: Border.all(
-                color: canAfford ? AppColors.ink : AppColors.inkMuted, width: 2),
+                color: canAfford ? AppColors.ink : AppColors.inkMuted,
+                width: 2),
             boxShadow: [
               BoxShadow(
                   color: canAfford ? shadow : AppColors.paperLine,

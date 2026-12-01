@@ -35,11 +35,18 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: '/character',
-      pageBuilder: (_, state) => _fadePage(state, const CharacterSelectScreen()),
+      pageBuilder: (_, state) =>
+          _fadePage(state, const CharacterSelectScreen()),
     ),
     GoRoute(
       path: '/shop',
-      pageBuilder: (_, state) => _slidePage(state, const ShopScreen(), fromBottom: true),
+      pageBuilder: (_, state) => _slidePage(
+          state,
+          // ?aureos=N: llega por falta de Aureos (abre en los packs).
+          ShopScreen(
+              needAureos:
+                  int.tryParse(state.uri.queryParameters['aureos'] ?? '')),
+          fromBottom: true),
     ),
     GoRoute(
       path: '/home',
@@ -88,18 +95,20 @@ final appRouter = GoRouter(
       pageBuilder: (_, state) {
         final extra = state.extra as Map<String, dynamic>;
         // Llega con go(): el atrás de Android cerraría la app.
-        return _fullScalePage(state, Builder(
-          builder: (context) => PopScope(
-            canPop: false,
-            onPopInvokedWithResult: (didPop, _) {
-              if (!didPop) context.go('/home');
-            },
-            child: MissionResultScreen(
-              mission: extra['mission'] as Mission,
-              completion: extra['completion'] as MissionCompletion?,
-            ),
-          ),
-        ));
+        return _fullScalePage(
+            state,
+            Builder(
+              builder: (context) => PopScope(
+                canPop: false,
+                onPopInvokedWithResult: (didPop, _) {
+                  if (!didPop) context.go('/home');
+                },
+                child: MissionResultScreen(
+                  mission: extra['mission'] as Mission,
+                  completion: extra['completion'] as MissionCompletion?,
+                ),
+              ),
+            ));
       },
     ),
   ],
@@ -118,10 +127,10 @@ Widget _reducedFade(Animation<double> animation, Widget child) =>
 // Slide desde la derecha (o desde abajo). La pantalla de atrás se corre un
 // poco hacia el otro lado: da sensación de profundidad sin distraer.
 CustomTransitionPage<void> _slidePage(
-    GoRouterState state,
-    Widget child, {
-      bool fromBottom = false,
-    }) {
+  GoRouterState state,
+  Widget child, {
+  bool fromBottom = false,
+}) {
   return CustomTransitionPage<void>(
     key: state.pageKey,
     child: child,
@@ -130,8 +139,8 @@ CustomTransitionPage<void> _slidePage(
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
       if (AppMotion.reduced(context)) return _reducedFade(animation, child);
       final begin = fromBottom ? const Offset(0, 1) : const Offset(1, 0);
-      final slideIn = Tween(begin: begin, end: Offset.zero).chain(
-          CurveTween(curve: AppMotion.enter));
+      final slideIn = Tween(begin: begin, end: Offset.zero)
+          .chain(CurveTween(curve: AppMotion.enter));
       final fade = Tween<double>(begin: 0, end: 1)
           .chain(CurveTween(curve: const Interval(0, 0.6)));
       final pushBack = Tween(

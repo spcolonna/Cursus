@@ -468,7 +468,7 @@
     }
   },
   "hireSemantics": "Contratar nuevo mensajero por {cost} aureos",
-  "hireNeedAurei": "Necesitas {cost} aureos (tienes {have}).",
+  "hireMissingAurei": "Te faltan {missing} Aureos. Toca para conseguirlos.",
   "hireTitle": "Contratar nuevo mensajero",
   "hireSkipsTutorial": "Salta el tutorial: ya conoce el oficio",
   "hireJoined": "{name} se suma al correo.",
@@ -621,7 +621,13 @@
   "slotRoutesFor": "Rutas para {name}",
   "slotInjuredHeal": "Herido: descansa o cúrate en la tienda",
   "slotInjuredRest": "Herido: descansa ~{hours} h o cúrate",
-  "@slotInjuredRest": {"placeholders": {"hours": {"type": "int"}}},
+  "@slotInjuredRest": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "slotBusy": "Mensajero ocupado",
   "slotPay": "Paga ~{amount}",
   "@slotPay": {
@@ -726,16 +732,6 @@
   "@hireSemantics": {
     "placeholders": {
       "cost": {
-        "type": "int"
-      }
-    }
-  },
-  "@hireNeedAurei": {
-    "placeholders": {
-      "cost": {
-        "type": "int"
-      },
-      "have": {
         "type": "int"
       }
     }
@@ -1382,11 +1378,34 @@
   },
   "shopNoDenarii": "No te alcanzan los Denarios.",
   "shopNoAurei": "No te alcanzan los Aureos.",
+  "shopNeedAureiTitle": "Te faltan {missing} Aureos",
+  "shopNeedAureiBody": "El pack marcado te alcanza.",
+  "shopEnoughAurei": "Listo, ya te alcanzan los Aureos.",
+  "shopBackToHire": "Volver",
+  "shopRecommended": "TE ALCANZA",
   "shopManualAureosTitle": "Te faltan Denarios",
   "shopManualAureosBody": "Este manual cuesta {denarios} Denarios. Puedes pagarlo ahora con {aureos} Aureos (tienes {have}).",
-  "@shopManualAureosBody": {"placeholders": {"denarios": {"type": "int"}, "aureos": {"type": "int"}, "have": {"type": "int"}}},
+  "@shopManualAureosBody": {
+    "placeholders": {
+      "denarios": {
+        "type": "int"
+      },
+      "aureos": {
+        "type": "int"
+      },
+      "have": {
+        "type": "int"
+      }
+    }
+  },
   "shopManualAureosPay": "Pagar {aureos} Aureos",
-  "@shopManualAureosPay": {"placeholders": {"aureos": {"type": "int"}}},
+  "@shopManualAureosPay": {
+    "placeholders": {
+      "aureos": {
+        "type": "int"
+      }
+    }
+  },
   "shopTitle": "TIENDA",
   "shopFor": "Para:",
   "shopMax": "MÁX",
@@ -1467,5 +1486,19 @@
   "resultVarusLesson1": "Viste que algunas opciones solo están para quien tiene oficio. Cada problema que resuelves te enseña algo: tus habilidades crecen con el uso y abren caminos nuevos.",
   "resultVarusLesson2": "Mira bien ese sello. No me basta con que llegues: cuenta lo que tardas, cómo llega el paquete y lo que decides en el camino. Una nota alta paga más.",
   "resultVarusLesson3": "Ya eres uno de los nuestros. El viaje cansa: con fatiga o heridas fallarás más, así que descansa entre encargos. El Gremio tiene contratos para ti cada día.",
-  "missionDebugAdvance": "Debug: avanzar hasta el próximo evento"
+  "missionDebugAdvance": "Debug: avanzar hasta el próximo evento",
+  "@hireMissingAurei": {
+    "placeholders": {
+      "missing": {
+        "type": "int"
+      }
+    }
+  },
+  "@shopNeedAureiTitle": {
+    "placeholders": {
+      "missing": {
+        "type": "int"
+      }
+    }
+  }
 }

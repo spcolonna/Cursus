@@ -21,16 +21,15 @@ class _UnlockSlotButtonState extends ConsumerState<_UnlockSlotButton> {
     final l = AppLocalizations.of(context);
 
     return GameCard(
-      borderColor:
-          canAfford ? AppColors.ochreDeep.withValues(alpha: 0.6) : AppColors.paperLine,
+      borderColor: canAfford
+          ? AppColors.ochreDeep.withValues(alpha: 0.6)
+          : AppColors.paperLine,
       semanticLabel: l.hireSemantics(cost),
       onTap: _loading
           ? null
           : canAfford
               ? () => _showUnlockDialog(context)
-              : () => showGameSnack(
-                  context, l.hireNeedAurei(cost, payer.aureos),
-                  isError: true),
+              : () => _goGetAureos(context, cost, payer.aureos),
       child: Row(children: [
         Container(
           width: 46,
@@ -41,7 +40,8 @@ class _UnlockSlotButtonState extends ConsumerState<_UnlockSlotButton> {
                 : AppColors.paperDeep,
             borderRadius: BorderRadius.circular(AppRadii.md - 2),
             border: Border.all(
-                color: canAfford ? AppColors.ochreDeep : AppColors.paperLine, width: 2),
+                color: canAfford ? AppColors.ochreDeep : AppColors.paperLine,
+                width: 2),
           ),
           child: _loading
               ? const Padding(
@@ -52,7 +52,8 @@ class _UnlockSlotButtonState extends ConsumerState<_UnlockSlotButton> {
         ),
         const SizedBox(width: AppSpacing.md),
         Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(l.hireTitle,
                 style: AppTextStyles.ui(14,
                     color: accent, weight: FontWeight.bold)),
@@ -60,11 +61,9 @@ class _UnlockSlotButtonState extends ConsumerState<_UnlockSlotButton> {
             Text(
                 canAfford
                     ? l.hireSkipsTutorial
-                    : l.hireNeedAurei(cost, payer.aureos),
+                    : l.hireMissingAurei(cost - payer.aureos),
                 style: AppTextStyles.bodySmall.copyWith(
-                    color: canAfford
-                        ? AppColors.inkSoft
-                        : AppColors.inkMuted)),
+                    color: canAfford ? AppColors.inkSoft : AppColors.inkMuted)),
           ]),
         ),
         const SizedBox(width: AppSpacing.sm),
@@ -75,6 +74,16 @@ class _UnlockSlotButtonState extends ConsumerState<_UnlockSlotButton> {
             withLabel: false),
       ]),
     );
+  }
+
+  /// Sin Aureos suficientes: a la tienda, con el pack que alcanza al frente.
+  void _goGetAureos(BuildContext context, int cost, int have) {
+    AppFeedback.tap();
+    ref.read(analyticsProvider).track(AnalyticsEvent.shopNudge(
+        source: 'hire',
+        missing: cost - have,
+        packId: aureosPackFor(cost - have).id));
+    context.push('/shop?aureos=$cost');
   }
 
   Future<void> _showUnlockDialog(BuildContext context) async {
@@ -191,7 +200,8 @@ class _NewMessengerDialogState extends State<_NewMessengerDialog> {
             border: border,
             enabledBorder: border,
             focusedBorder: border.copyWith(
-                borderSide: const BorderSide(color: AppColors.ochreDeep, width: 2)),
+                borderSide:
+                    const BorderSide(color: AppColors.ochreDeep, width: 2)),
           ),
         ),
         const SizedBox(height: AppSpacing.md),
@@ -259,7 +269,8 @@ class _GenderOption extends StatelessWidget {
               const SizedBox(height: 6),
               Text(label,
                   style: AppTextStyles.ui(13,
-                      color: selected ? AppColors.ochreDeep : AppColors.inkMuted,
+                      color:
+                          selected ? AppColors.ochreDeep : AppColors.inkMuted,
                       weight: selected ? FontWeight.bold : FontWeight.normal)),
             ]),
           ),

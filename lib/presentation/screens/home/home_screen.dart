@@ -27,6 +27,8 @@ import '../../../domain/usecases/usecases.dart';
 import '../../../infrastructure/progress/player_progress.dart';
 import '../../../domain/entities/game_clock.dart';
 import '../../../domain/entities/content_l10n.dart';
+import '../../../domain/entities/analytics.dart';
+import '../shop/shop_screen.dart' show aureosPackFor;
 import '../../../l10n/app_localizations.dart';
 
 part 'parts/slot.dart';

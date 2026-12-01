@@ -204,6 +204,16 @@ class AnalyticsEvent {
       AnalyticsEvent('shop_item',
           {'item_id': itemId, 'currency': currency, 'price': price});
 
+  /// No alcanzaron los Aureos y la tienda puso al frente [packId].
+  /// [source]: hire | shop.
+  factory AnalyticsEvent.shopNudge({
+    required String source,
+    required int missing,
+    required String packId,
+  }) =>
+      AnalyticsEvent('shop_nudge',
+          {'source': source, 'missing': missing, 'pack_id': packId});
+
   factory AnalyticsEvent.iapCredited(String productId) =>
       AnalyticsEvent('iap_credited', {'product_id': productId});
 

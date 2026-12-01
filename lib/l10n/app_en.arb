@@ -189,7 +189,7 @@
   "storyLockedSemantics": "Opens at rank {rank}, {title}.",
   "storyLocked": "Opens at rank {rank} · {title}",
   "hireSemantics": "Hire a new messenger for {cost} aurei",
-  "hireNeedAurei": "You need {cost} aurei (you have {have}).",
+  "hireMissingAurei": "You need {missing} more aurei. Tap to get them.",
   "hireTitle": "Hire a new messenger",
   "hireSkipsTutorial": "Skips the tutorial: knows the trade",
   "hireJoined": "{name} joins the post.",
@@ -248,7 +248,13 @@
   "slotRoutesFor": "Routes for {name}",
   "slotInjuredHeal": "Injured: rest or heal at the shop",
   "slotInjuredRest": "Injured: rest ~{hours} h or heal",
-  "@slotInjuredRest": {"placeholders": {"hours": {"type": "int"}}},
+  "@slotInjuredRest": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "slotBusy": "Messenger busy",
   "slotPay": "Pays ~{amount}",
   "slotAcceptMission": "ACCEPT DELIVERY!",
@@ -475,6 +481,11 @@
   "shopSandbox": "{name} (test sandbox)",
   "shopNoDenarii": "Not enough denarii.",
   "shopNoAurei": "Not enough aurei.",
+  "shopNeedAureiTitle": "You need {missing} more aurei",
+  "shopNeedAureiBody": "The highlighted pack covers it.",
+  "shopEnoughAurei": "Done, you have enough aurei now.",
+  "shopBackToHire": "Back",
+  "shopRecommended": "COVERS IT",
   "shopManualAureosTitle": "Not enough denarii",
   "shopManualAureosBody": "This manual costs {denarios} denarii. You can pay {aureos} aurei for it now (you have {have}).",
   "shopManualAureosPay": "Pay {aureos} aurei",

@@ -1232,11 +1232,11 @@ abstract class AppLocalizations {
   /// **'Contratar nuevo mensajero por {cost} aureos'**
   String hireSemantics(int cost);
 
-  /// No description provided for @hireNeedAurei.
+  /// No description provided for @hireMissingAurei.
   ///
   /// In es, this message translates to:
-  /// **'Necesitas {cost} aureos (tienes {have}).'**
-  String hireNeedAurei(int cost, int have);
+  /// **'Te faltan {missing} Aureos. Toca para conseguirlos.'**
+  String hireMissingAurei(int missing);
 
   /// No description provided for @hireTitle.
   ///
@@ -2941,6 +2941,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No te alcanzan los Aureos.'**
   String get shopNoAurei;
+
+  /// No description provided for @shopNeedAureiTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Te faltan {missing} Aureos'**
+  String shopNeedAureiTitle(int missing);
+
+  /// No description provided for @shopNeedAureiBody.
+  ///
+  /// In es, this message translates to:
+  /// **'El pack marcado te alcanza.'**
+  String get shopNeedAureiBody;
+
+  /// No description provided for @shopEnoughAurei.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo, ya te alcanzan los Aureos.'**
+  String get shopEnoughAurei;
+
+  /// No description provided for @shopBackToHire.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver'**
+  String get shopBackToHire;
+
+  /// No description provided for @shopRecommended.
+  ///
+  /// In es, this message translates to:
+  /// **'TE ALCANZA'**
+  String get shopRecommended;
 
   /// No description provided for @shopManualAureosTitle.
   ///

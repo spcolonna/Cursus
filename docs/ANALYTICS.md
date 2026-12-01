@@ -58,6 +58,7 @@ Los nombres están en snake_case, con 40 caracteres como máximo, y ninguno usa 
 | `contract_reroll` | Cambia un contrato | — |
 | `weekly_claim` | Cobra un encargo semanal | `commission_id` |
 | `shop_item` | Compra con Denarios o Aureos | `item_id`, `currency`, `price` |
+| `shop_nudge` | No alcanzan los Aureos y la tienda muestra el pack que alcanza | `source` (hire, shop), `missing`, `pack_id` |
 | `iap_credited` | Se acredita una compra real | `product_id` |
 
 **Propiedades del jugador:** `player_rank` y `messengers`. Solo se mandan cuando cambian.

@@ -737,8 +737,8 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String hireNeedAurei(int cost, int have) {
-    return 'Necesitas $cost aureos (tienes $have).';
+  String hireMissingAurei(int missing) {
+    return 'Te faltan $missing Aureos. Toca para conseguirlos.';
   }
 
   @override
@@ -1778,6 +1778,23 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get shopNoAurei => 'No te alcanzan los Aureos.';
+
+  @override
+  String shopNeedAureiTitle(int missing) {
+    return 'Te faltan $missing Aureos';
+  }
+
+  @override
+  String get shopNeedAureiBody => 'El pack marcado te alcanza.';
+
+  @override
+  String get shopEnoughAurei => 'Listo, ya te alcanzan los Aureos.';
+
+  @override
+  String get shopBackToHire => 'Volver';
+
+  @override
+  String get shopRecommended => 'TE ALCANZA';
 
   @override
   String get shopManualAureosTitle => 'Te faltan Denarios';
