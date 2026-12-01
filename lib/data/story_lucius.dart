@@ -252,7 +252,7 @@ const List<RealEventConfig> luciusEventPool = [
       ),
       RealOptionConfig(
         id: 'opt_debt_price', text: '"Dime qué quieres y cuánto paga."',
-        riskLevel: 3, timeCostMinutes: 0, requiredSkills: {SkillType.contacts: 2},
+        riskLevel: 3, timeCostMinutes: 0, requiredSkills: {SkillType.contacts: 1},
         outcomeSuccess: 'A Lucius le gusta: "Así hablaba yo a tu edad." Te dice el precio, que es bueno, y el trabajo, que es peor. Un sobrino escondido y un libro de cuentas. Aceptas antes de que termine la jarra.',
         outcomePartial: 'Lucius te pone un precio bajo para ver si regateas. Regateas. Terminan en un número que no conforma a ninguno de los dos, que es como cierran los buenos tratos.',
         outcomeFail: 'Al tabernero no le cae bien el apuro. "El dinero la discutimos cuando sepas en qué te metiste." Te quedas sin precio y con la sensación de haber empezado con el pie izquierdo.',
@@ -285,7 +285,7 @@ const List<RealEventConfig> luciusEventPool = [
     options: [
       RealOptionConfig(
         id: 'opt_cellar_distract', text: 'Armas una discusión en la otra punta',
-        riskLevel: 3, timeCostMinutes: 0, requiredSkills: {SkillType.contacts: 2},
+        riskLevel: 3, timeCostMinutes: 0, requiredSkills: {SkillType.contacts: 1},
         outcomeSuccess: 'Le derramas el vino encima a un arriero corpulento y la discusión crece hasta llenar el salón. Los dos hombres miran el espectáculo y pierden la trampilla de vista. Cuando se calma todo, se van sin haber visto nada.',
         outcomePartial: 'La discusión funciona a medias: uno de los hombres mira la pelea y el otro sigue mirando el sótano. Lucius aprovecha para cerrar la trampilla con un barril encima. Se van con la sospecha intacta.',
         outcomeFail: 'El arriero no tiene ganas de pelear y te pide perdón él a ti. La discusión muere antes de nacer. Los hombres se ríen, pagan y se van mirando la trampilla una última vez.',

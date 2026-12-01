@@ -308,7 +308,7 @@ const List<RealEventConfig> expansionEvents = [
       ),
       RealOptionConfig(
         id: 'opt_tax_permit', text: 'Muestras un salvoconducto del gremio',
-        riskLevel: 2, timeCostMinutes: 0, requiredSkills: {SkillType.contacts: 2},
+        riskLevel: 2, timeCostMinutes: 0, requiredSkills: {SkillType.contacts: 1},
         repDelta: {Faction.patricians: 1},
         outcomeSuccess: 'El recaudador reconoce el sello del gremio de mensajeros y no necesita más. Te hace un gesto casi respetuoso, y el paso queda libre.',
         outcomePartial: 'El recaudador mira el salvoconducto largo rato, comparándolo con uno viejo que guarda. Al final te deja pasar, no sin dejar constancia de la demora.',
@@ -383,7 +383,7 @@ const List<RealEventConfig> expansionEvents = [
       ),
       RealOptionConfig(
         id: 'opt_wolf_read', text: 'Lees el terreno y encuentras dónde no están',
-        riskLevel: 3, timeCostMinutes: 30, requiredSkills: {SkillType.survival: 2},
+        riskLevel: 3, timeCostMinutes: 30, requiredSkills: {SkillType.survival: 1},
         outcomeSuccess: 'Reconoces las señales: pisadas frescas, marcaciones en la corteza. La manada caza río abajo, no aquí. Cruzas el tramo tranquilo, casi curioso de tu propio oficio.',
         outcomePartial: 'Tu lectura del terreno es correcta a medias: evitas a la manada pero no a un zorro nervioso que te sigue gruñendo un buen trecho.',
         outcomeFail: 'Confundes marcas viejas con frescas y el atajo que eliges te acerca más de la cuenta. Retrocedes despacio, sin apuro, con el corazón en la garganta.',

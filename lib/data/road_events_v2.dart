@@ -235,7 +235,7 @@ const List<RealEventConfig> roadEventsV2 = [
       ),
       RealOptionConfig(
         id: 'opt_census_official', text: 'Muestras que viajas por servicio oficial',
-        riskLevel: 2, timeCostMinutes: 0, requiredSkills: {SkillType.contacts: 2},
+        riskLevel: 2, timeCostMinutes: 0, requiredSkills: {SkillType.contacts: 1},
         outcomeSuccess: 'Señalas el sello del paquete y dices "correo en servicio" con la voz de quien lo dijo mil veces. El escriba ni levanta la vista: te hace pasar con un gesto.',
         outcomePartial: 'El escriba te deja pasar, pero te anota igual, en una columna aparte que dice "apurados". No sabes qué significa estar en esa columna.',
         outcomeFail: 'El escriba es un purista: "el servicio oficial también tiene padre y tribu". Te anota completo, con lentitud ejemplar, para que aprendas.',
@@ -423,7 +423,7 @@ const List<RealEventConfig> roadEventsV2 = [
       ),
       RealOptionConfig(
         id: 'opt_veteran_mediate', text: 'Propones repartir la cosecha de este año',
-        riskLevel: 2, timeCostMinutes: 30, requiredSkills: {SkillType.contacts: 2},
+        riskLevel: 2, timeCostMinutes: 30, requiredSkills: {SkillType.contacts: 1},
         repDelta: {Faction.patricians: -1, Faction.legions: 1},
         journalNote: 'Medié entre veteranos y un viejo propietario. Ninguno quedó contento, que es como saber que fue justo.',
         outcomeSuccess: 'Propones que este año cosechen juntos y que el agrimensor decida el resto. Los dos lados lo piensan, escupen y se dan la mano. Te abren el camino como a un tribuno.',
@@ -639,7 +639,7 @@ const List<RealEventConfig> roadEventsV2 = [
       ),
       RealOptionConfig(
         id: 'opt_bees_smoke', text: 'Haces humo y ayudas al apicultor',
-        riskLevel: 2, timeCostMinutes: 30, requiredSkills: {SkillType.survival: 2},
+        riskLevel: 2, timeCostMinutes: 30, requiredSkills: {SkillType.survival: 1},
         journalNote: 'Ayudé a juntar colmenas con humo de pasto verde. Me pagaron con miel y una sola picadura.',
         outcomeSuccess: 'Prendes pasto húmedo y el humo amansa al enjambre. Entre los dos levantan las colmenas y la reina vuelve a su casa. El apicultor te llena una vasija de miel de tomillo.',
         outcomePartial: 'El humo funciona, pero el viento cambia y te lo tira en la cara. Lloras, toses y ayudas. Al final, el apicultor te da miel y un trapo para los ojos.',

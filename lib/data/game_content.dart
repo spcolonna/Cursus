@@ -479,7 +479,7 @@ const List<RealEventConfig> realEventPool = [
       ),
       RealOptionConfig(
         id: 'opt_contacts', text: 'Muestras un sello del Senado que conoces',
-        riskLevel: 2, timeCostMinutes: 0, requiredSkills: {SkillType.contacts: 2},
+        riskLevel: 2, timeCostMinutes: 0, requiredSkills: {SkillType.contacts: 1},
         repDelta: {Faction.patricians: 1},
         outcomeSuccess: 'El centurión mira el sello, después te mira a ti, y algo cambia en su postura. "Paso libre para el correo del Senado." Nadie toca tu bolsa.',
         outcomePartial: 'El sello impresiona al legionario raso, pero el centurión quiere verlo dos veces. Al final funciona, aunque te ganaste una mirada que no olvida caras.',
@@ -601,7 +601,7 @@ const List<RealEventConfig> realEventPool = [
       ),
       RealOptionConfig(
         id: 'opt_run', text: 'Sales corriendo por el monte',
-        riskLevel: 3, timeCostMinutes: 0, requiredSkills: {SkillType.speed: 2},
+        riskLevel: 3, timeCostMinutes: 0, requiredSkills: {SkillType.speed: 1},
         setFlags: ['fled_bandits'],
         followUpEventId: 'evt_bandits_revenge',
         outcomeSuccess: 'Corres como si el mismísimo Mercurio te empujara. Cuando los gritos quedan atrás, sabes dos cosas: estás vivo, y ellos tienen memoria.',
@@ -610,7 +610,7 @@ const List<RealEventConfig> realEventPool = [
       ),
       RealOptionConfig(
         id: 'opt_negotiate', text: 'Negocias: les das algo a cambio del paso',
-        riskLevel: 2, timeCostMinutes: 60, requiredSkills: {SkillType.contacts: 2},
+        riskLevel: 2, timeCostMinutes: 60, requiredSkills: {SkillType.contacts: 1},
         repDelta: {Faction.underworld: 3},
         setFlags: ['paid_bandits'],
         outcomeSuccess: 'Hablas su idioma: respeto, sin miedo. Unas monedas cambian de mano y el jefe te estudia. "Tú entiendes cómo funciona el camino. Ve." Acabas de comprar algo más que el paso.',
@@ -646,7 +646,7 @@ const List<RealEventConfig> realEventPool = [
       ),
       RealOptionConfig(
         id: 'opt_push_on', text: 'Ignoras el dolor y sigues a toda marcha',
-        riskLevel: 4, timeCostMinutes: 0, requiredSkills: {SkillType.survival: 2},
+        riskLevel: 4, timeCostMinutes: 0, requiredSkills: {SkillType.survival: 1},
         repDelta: {Faction.guild: 1},
         journalNote: 'Seguí con el tobillo hinchado. El paquete llegó a tiempo; yo, a medias.',
         outcomeSuccess: 'Aprietas los dientes y encuentras el paso que duele menos. El cuerpo protesta, la voluntad manda. No perdiste ni un minuto.',
@@ -937,7 +937,7 @@ const List<RealEventConfig> realEventPool = [
       ),
       RealOptionConfig(
         id: 'opt_soldier_salute', text: 'Te cuadras y lo saludas por su rango',
-        riskLevel: 2, timeCostMinutes: 0, requiredSkills: {SkillType.contacts: 2},
+        riskLevel: 2, timeCostMinutes: 0, requiredSkills: {SkillType.contacts: 1},
         repDelta: {Faction.legions: 1},
         outcomeSuccess: 'Reconoces la cicatriz de la XII Fulminata y lo saludas como corresponde. El veterano se endereza tres pulgadas, devuelve el saludo y se aparta marcial. "Paso libre al correo."',
         outcomePartial: 'Fallas con la legión pero aciertas con el respeto. El viejo te corrige con paciencia y te deja pasar igual.',

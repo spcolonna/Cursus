@@ -39,7 +39,7 @@ const List<RealEventConfig> consequenceEvents = [
       ),
       RealOptionConfig(
         id: 'opt_grudge_woods', text: 'Te metes en el pinar por donde no te esperan',
-        riskLevel: 3, timeCostMinutes: 30, requiredSkills: {SkillType.stealth: 2},
+        riskLevel: 3, timeCostMinutes: 30, requiredSkills: {SkillType.stealth: 1},
         outcomeSuccess: 'Ellos miran la curva; tú ya estás entre los pinos, pisando agujas sin hacer ruido. Sales al camino media milla más adelante y los escuchas todavía esperando. Esta vez no corriste: caminaste muy bien.',
         outcomePartial: 'El pinar está lleno de ramas secas y una cruje como un latigazo. Te gritan, te buscan un rato, se cansan. Sales con la túnica llena de resina y el paquete a salvo.',
         outcomeFail: 'Te pierdes entre pinos que son todos iguales y sales al camino justo detrás de ellos. Te ven, se ríen, y esta vez sí corres. Las piernas, por lo menos, siguen siendo buenas.',
@@ -239,7 +239,7 @@ const List<RealEventConfig> consequenceEvents = [
       ),
       RealOptionConfig(
         id: 'opt_wanted_witness', text: 'Buscas al sacerdote del templo para que te reconozca',
-        riskLevel: 2, timeCostMinutes: 30, requiredSkills: {SkillType.contacts: 2},
+        riskLevel: 2, timeCostMinutes: 30, requiredSkills: {SkillType.contacts: 1},
         outcomeSuccess: 'El sacerdote vive a dos calles y te recuerda bien: el mensajero que salió corriendo con cara de inocente. Viene contigo, habla con el vigil y el dibujo se borra. Ahora tienes un testigo de tu inocencia.',
         outcomePartial: 'El sacerdote te recuerda, pero no quiere caminar. Te da una tablilla firmada. El vigil la lee con desconfianza y te deja pasar a regañadientes.',
         outcomeFail: 'El sacerdote no está: se fue de peregrinación. Su ayudante no te conoce. Terminas explicando todo frente al vigil igual, con media hora perdida en el medio.',

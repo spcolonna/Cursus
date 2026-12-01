@@ -429,7 +429,7 @@ const List<RealEventConfig> storyEventPool = [
       ),
       RealOptionConfig(
         id: 'opt_service_door', text: 'Charlas con el cocinero de la puerta de servicio',
-        riskLevel: 2, timeCostMinutes: 10, requiredSkills: {SkillType.contacts: 2},
+        riskLevel: 2, timeCostMinutes: 10, requiredSkills: {SkillType.contacts: 1},
         outcomeSuccess: 'Diez minutos de charla sobre el precio del garum y el cocinero ya te considera gente decente. Te cuela por las cocinas: entras a la villa oliendo a laurel y sin que ningún guardia sepa tu cara.',
         outcomePartial: 'El cocinero te hace ganar la entrada escuchando sus quejas sobre el mayordomo. Entras por las cocinas, sí, pero conociendo la vida y obra de cada empleado de la villa.',
         outcomeFail: 'El cocinero resulta ser el chismoso oficial de la villa. Te cuela, pero mañana toda la servidumbre sabrá que "un mensajero misterioso" visitó al amo de noche. Discreción: cero.',
@@ -528,7 +528,7 @@ const List<RealEventConfig> storyEventPool = [
       ),
       RealOptionConfig(
         id: 'opt_doorway_wait', text: 'Esperas el cambio de guardia de los "mendigos"',
-        riskLevel: 2, timeCostMinutes: 45, requiredSkills: {SkillType.stealth: 2},
+        riskLevel: 2, timeCostMinutes: 45, requiredSkills: {SkillType.stealth: 1},
         outcomeSuccess: 'A la hora undécima, el mendigo-que-no-pide se levanta y otro viene a reemplazarlo. En los treinta pasos que caminan para cruzarse, la escalinata queda ciega. Ya estás adentro.',
         outcomePartial: 'El cambio de guardia tarda más de lo esperado y esperar sin hacer nada es un arte que todavía no dominas. Un vendedor te ofrece castañas tres veces. Entras al fin, con hambre.',
         outcomeFail: 'El relevo no llega nunca: hoy el mendigo hace doble turno. Terminas entrando por la puerta de los sacrificios, entre balidos de corderos que conocen su destino. El olor no se va más.',

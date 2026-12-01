@@ -268,7 +268,7 @@ const List<RealEventConfig> legionEventPool = [
       ),
       RealOptionConfig(
         id: 'opt_lg_post_ford', text: 'Cruzas el Nar por el vado de los pastores',
-        riskLevel: 4, timeCostMinutes: 0, requiredSkills: {SkillType.survival: 2},
+        riskLevel: 4, timeCostMinutes: 0, requiredSkills: {SkillType.survival: 1},
         outcomeSuccess: 'Río arriba, donde los pastores cruzan las ovejas, el Nar baja frío pero manso. Pasas con la valija sobre la cabeza y sales a la Flaminia una milla más allá del puesto. Nadie anotó nada.',
         outcomePartial: 'El vado está más hondo de lo que dicen los pastores. Llegas al otro lado con el agua al pecho y la valija seca de milagro. Tus sandalias, no tanto.',
         outcomeFail: 'Una piedra se mueve bajo tu pie y terminas sentado en el río. Un pastor te saca riéndose y, para colmo, te acompaña hasta el puesto. El optio te revisa empapado.',
