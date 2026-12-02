@@ -36,7 +36,7 @@ Falta antes de enviar:
 1. IDs reales de AdMob: `GADApplicationIdentifier` en `ios/Runner/Info.plist` es el de prueba (el script frena hasta cambiarlo).
 2. Starter Pack: se vende como consumible pero da un slot permanente (`usecases.dart` `purchaseRewardFor`). Pasarlo a no consumible + botón "Restaurar compras", o quitarle el slot.
 3. `site/*.html` dice `CONTACTO@COMPLETAR`; publicar con un contacto real y cargar la URL de soporte.
-4. Subir `+build` en `pubspec.yaml` (está en 1.0.0+3).
+4. Subir `+build` en `pubspec.yaml` (está en 1.0.0+4, TestFlight 2026-12-02).
 5. App universal: probar en iPad y sacar capturas de 13", o pasar a solo iPhone.
 6. Firebase: el bundle pasó a `com.oraki.cursus` (2026-11-27). Registrar la app iOS y Android con ese bundle en cursus-dev y cursus-prod y reemplazar `ios/config/{dev,prod}/GoogleService-Info.plist` y `android/app/src/{debug,profile,release}/google-services.json`. Hasta entonces el build de Android falla (google-services no encuentra el paquete) y en iOS Firebase queda con el bundle viejo.
 7. Notas para el revisor (los 6 puntos de `~/.claude/lecciones-app-store.md` §1.2) y video en iPhone real.
