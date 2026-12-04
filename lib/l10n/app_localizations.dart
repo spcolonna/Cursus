@@ -2102,6 +2102,12 @@ abstract class AppLocalizations {
   /// **'{value} de fatiga: {stop}'**
   String resultFatigueRest(int value, String stop);
 
+  /// No description provided for @resultPackageLost.
+  ///
+  /// In es, this message translates to:
+  /// **'Misión fallida: el mensaje se perdió en el camino. No hay paga.'**
+  String get resultPackageLost;
+
   /// No description provided for @resultInjured.
   ///
   /// In es, this message translates to:
@@ -2515,6 +2521,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{delta} salud'**
   String outcomeHealth(String delta);
+
+  /// No description provided for @outcomePackageWorse.
+  ///
+  /// In es, this message translates to:
+  /// **'Paquete: {state}'**
+  String outcomePackageWorse(String state);
+
+  /// No description provided for @outcomePackageLost.
+  ///
+  /// In es, this message translates to:
+  /// **'Paquete perdido'**
+  String get outcomePackageLost;
 
   /// No description provided for @outcomeTravelTime.
   ///

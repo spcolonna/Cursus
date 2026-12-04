@@ -84,6 +84,7 @@ const Map<String, String> kDomainStrings = {
   'ui.factor.perks_generic': 'Perks de tu camino',
   'ui.factor.risk': 'Riesgo {level}',
   'ui.factor.fatigue': 'Fatiga {value}',
+  'ui.factor.health': 'Heridas (salud {value})',
   'ui.factor.road': 'El camino',
   'ui.factor.mishap': 'Imprevisto',
   'ui.factor.lucky': 'Golpe de suerte',
@@ -136,6 +137,8 @@ const Map<String, String> kDomainStrings = {
   'ui.forecast.band.reckless': 'Temerario',
   'ui.forecast.exhausted': 'Vas agotado: cualquier cosa te puede salir mal.',
   'ui.forecast.tired': 'El cansancio te está pesando en las manos.',
+  'ui.forecast.hurt': 'Las heridas te hacen ir más lento y torpe.',
+  'ui.forecast.badly_hurt': 'Vas malherido: un golpe más y el mensaje se pierde contigo.',
   'ui.forecast.noskill.assured': 'Es la opción prudente. Lenta, pero segura.',
   'ui.forecast.noskill.favourable':
       'No necesitas nada especial para intentarlo.',

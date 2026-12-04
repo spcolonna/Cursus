@@ -353,13 +353,45 @@ class StoryArcDef {
   /// Arco que hay que terminar antes (con cualquier final).
   final String? requiredArc;
 
+  /// Lo que dice quien encarga los capítulos según cómo llegó el mensaje.
+  /// Una entrega correcta (nota B) no comenta nada. Se rotan por capítulo
+  /// para no repetir la misma frase.
+  final List<String> reactionsGood;
+  final List<String> reactionsPoor;
+  final List<String> reactionsFailed;
+
+  /// Línea que cierra el arco según si fuiste de fiar en sus capítulos.
+  final String? epilogueReliable;
+  final String? epilogueUnreliable;
+
   const StoryArcDef({
     required this.id,
     required this.title,
     required this.stageCount,
     required this.minRank,
     this.requiredArc,
+    this.reactionsGood = const [],
+    this.reactionsPoor = const [],
+    this.reactionsFailed = const [],
+    this.epilogueReliable,
+    this.epilogueUnreliable,
   });
+
+  String? reactionFor(DeliveryPerformance p, int stage) {
+    final lines = switch (p) {
+      DeliveryPerformance.good => reactionsGood,
+      DeliveryPerformance.fair => const <String>[],
+      DeliveryPerformance.poor => reactionsPoor,
+      DeliveryPerformance.failed => reactionsFailed,
+    };
+    return lines.isEmpty ? null : lines[stage % lines.length];
+  }
+
+  String? epilogueFor(ArcReliability r) => switch (r) {
+        ArcReliability.reliable => epilogueReliable,
+        ArcReliability.mixed => null,
+        ArcReliability.unreliable => epilogueUnreliable,
+      };
 }
 
 /// Una posta amiga en el camino: con [flag], las rutas de [routeIds] cansan

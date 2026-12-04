@@ -119,15 +119,10 @@ OptionForecast forecastFor(EventOption option, Messenger? messenger) {
   score -= riskPenalty(effectiveRisk);
 
   final fatigue = messenger?.fatigue ?? 0;
-  final fatigueFactor =
-      messenger == null ? 1.0 : SkillPerks.fatiguePenaltyFactor(messenger);
-  var fatiguePenalty = 0;
-  if (fatigue >= 70) {
-    fatiguePenalty = (15 * fatigueFactor).round();
-  } else if (fatigue >= 40) {
-    fatiguePenalty = (7 * fatigueFactor).round();
-  }
+  final fatiguePenalty = fatiguePenaltyFor(messenger);
   score -= fatiguePenalty;
+  final healthPenalty = healthPenaltyFor(messenger);
+  score -= healthPenalty;
 
   final mishap = mishapPercent(option.riskLevel) / 100;
   const lucky = kLuckyBreakPercent / 100;
@@ -158,6 +153,7 @@ OptionForecast forecastFor(EventOption option, Messenger? messenger) {
       effectiveRisk: effectiveRisk,
       fatigue: fatigue,
       fatiguePenalty: fatiguePenalty,
+      healthPenalty: healthPenalty,
       perkBonus: perkBonus,
       weakestSkill: weakestSkill,
       lowestSkillLevel: lowestSkillLevel == 99 ? 0 : lowestSkillLevel,
@@ -176,6 +172,7 @@ String _reason({
   required int effectiveRisk,
   required int fatigue,
   required int fatiguePenalty,
+  required int healthPenalty,
   required int perkBonus,
   required SkillType? weakestSkill,
   required int lowestSkillLevel,
@@ -188,8 +185,13 @@ String _reason({
   if (fatiguePenalty > 0 && fatigue >= 70) {
     return ds('ui.forecast.exhausted');
   }
+  // Malherido pesa más que cansado: se avisa siempre.
+  if (healthPenalty >= 12) return ds('ui.forecast.badly_hurt');
   if (fatiguePenalty > 0 && band.index >= ForecastBand.uncertain.index) {
     return ds('ui.forecast.tired');
+  }
+  if (healthPenalty > 0 && band.index >= ForecastBand.uncertain.index) {
+    return ds('ui.forecast.hurt');
   }
 
   // Sin habilidad de por medio: solo pesa el riesgo del camino.

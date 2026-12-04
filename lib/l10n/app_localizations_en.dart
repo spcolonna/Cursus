@@ -1260,6 +1260,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get resultPackageLost =>
+      'Mission failed: the message was lost on the road. No pay.';
+
+  @override
   String get resultInjured => 'You arrived injured: rest before heading out';
 
   @override
@@ -1527,6 +1531,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String outcomeHealth(String delta) {
     return '$delta health';
   }
+
+  @override
+  String outcomePackageWorse(String state) {
+    return 'Parcel: $state';
+  }
+
+  @override
+  String get outcomePackageLost => 'Parcel lost';
 
   @override
   String outcomeTravelTime(int minutes) {

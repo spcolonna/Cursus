@@ -110,6 +110,60 @@ int patronRepFor(String grade) => switch (grade) {
       _ => 0,
     };
 
+/// Reputación que se pierde con el patrón de la ruta si el paquete se pierde.
+const int kLostPackageRepPenalty = -3;
+
+// ─── Cómo llegó el mensaje (capítulos de historia) ───────────────────────────
+
+/// Desempeño de una entrega de historia: decide la marca del capítulo, la
+/// reputación con el Gremio y la reacción de quien la encargó.
+enum DeliveryPerformance { good, fair, poor, failed }
+
+DeliveryPerformance deliveryPerformance(String grade,
+        {required bool packageLost}) =>
+    packageLost
+        ? DeliveryPerformance.failed
+        : switch (grade) {
+            'S' || 'A' => DeliveryPerformance.good,
+            'B' => DeliveryPerformance.fair,
+            _ => DeliveryPerformance.poor,
+          };
+
+/// Lo que el Gremio anota de tu entrega: es quien responde por ti.
+int deliveryRepDelta(DeliveryPerformance p) => switch (p) {
+      DeliveryPerformance.good => 1,
+      DeliveryPerformance.fair => 0,
+      DeliveryPerformance.poor => -1,
+      DeliveryPerformance.failed => -3,
+    };
+
+/// Marca que deja el capítulo (`perf_arc_claudius_2_good`). Una entrega
+/// correcta no deja marca: solo se recuerda lo que destaca.
+String? deliveryFlag(String arcId, int stage, DeliveryPerformance p) =>
+    p == DeliveryPerformance.fair ? null : 'perf_${arcId}_${stage}_${p.name}';
+
+/// Si fuiste de fiar a lo largo del arco, según las marcas de sus capítulos.
+enum ArcReliability { reliable, mixed, unreliable }
+
+/// De fiar: ningún tropiezo y al menos 3 entregas impecables. Poco fiable:
+/// 2 o más entregas malas o perdidas.
+ArcReliability arcReliability(Set<String> flags, String arcId) {
+  final prefix = 'perf_${arcId}_';
+  var good = 0;
+  var bad = 0;
+  for (final f in flags) {
+    if (!f.startsWith(prefix)) continue;
+    if (f.endsWith('_good')) {
+      good++;
+    } else if (f.endsWith('_poor') || f.endsWith('_failed')) {
+      bad++;
+    }
+  }
+  if (bad >= 2) return ArcReliability.unreliable;
+  if (bad == 0 && good >= 3) return ArcReliability.reliable;
+  return ArcReliability.mixed;
+}
+
 /// Cuántos eventos recientes recuerda el sorteo para no repetirlos.
 const int kRecentEventMemory = 12;
 

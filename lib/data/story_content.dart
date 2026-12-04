@@ -31,6 +31,22 @@ const List<StoryArcDef> storyArcs = [
     title: 'La Sombra del Senado',
     stageCount: 5,
     minRank: 2,
+    reactionsGood: [
+      'Claudius revisa el sello intacto y sonríe apenas. "Puntual y entero. Empiezo a entender por qué Varus te cuida."',
+      'Claudius ni levanta la vista del tablero. "A tiempo, otra vez. En Roma eso es más raro que la honradez."',
+    ],
+    reactionsPoor: [
+      'Claudius mira el sello gastado y luego la clepsidra. "Tarde y manoseado. Un senador recuerda estas cosas, mensajero."',
+      'Claudius frunce el ceño. "Llegó. Es todo lo bueno que puedo decir. Que no se repita."',
+    ],
+    reactionsFailed: [
+      'Llegas con las manos vacías. Claudius no grita: anota tu nombre en una tablilla aparte. Eso es peor.',
+      'Claudius escucha que el mensaje se perdió y se queda en silencio. "Ahora lo tiene alguien más. Gracias a ti."',
+    ],
+    epilogueReliable:
+        'En el Senado se comenta que hay un mensajero que nunca llega tarde ni con el sello roto. Hablan de ti.',
+    epilogueUnreliable:
+        'Claudius cierra el asunto, pero no te olvida: en la Curia tu nombre ya va acompañado de un "pero".',
   ),
   StoryArcDef(
     id: kArcLucius,
@@ -38,6 +54,22 @@ const List<StoryArcDef> storyArcs = [
     stageCount: 5,
     minRank: 3,
     requiredArc: kArcClaudius,
+    reactionsGood: [
+      'Lucius sopesa el paquete y se ríe. "Ni una gota de lluvia. Esto se paga con vino de la casa."',
+      'Lucius te palmea la espalda. "Así llegaba yo cuando corría la Appia. Bueno, casi."',
+    ],
+    reactionsPoor: [
+      'Lucius suspira al ver el paquete. "En la Appia todo se sabe, muchacho. Y esto se va a saber."',
+      'Lucius te sirve, pero no te mira. "Tarde y golpeado. Mis clientes esperaban otra cosa de ti."',
+    ],
+    reactionsFailed: [
+      'Le cuentas a Lucius que el paquete se perdió. Deja el trapo sobre la barra. "Entonces alguien lo está leyendo ahora mismo."',
+      'Lucius no dice nada. Esa noche, por primera vez, cierra la taberna sin invitarte a quedarte.',
+    ],
+    epilogueReliable:
+        'En cada posta de la Appia te sirven antes que a nadie. Lucius les contó que eres de los que llegan.',
+    epilogueUnreliable:
+        'En las postas de la Appia te atienden, pero cuentan las monedas dos veces cuando te vas.',
   ),
   StoryArcDef(
     id: kArcLegion,
@@ -45,6 +77,22 @@ const List<StoryArcDef> storyArcs = [
     stageCount: 5,
     minRank: 3,
     requiredArc: kArcLucius,
+    reactionsGood: [
+      'Aufidio rompe el sello y asiente una vez. "Rápido y limpio. Así se sirve a una legión."',
+      'Aufidio te mira de arriba abajo. "Entero y a tiempo. Te pondría en la primera fila."',
+    ],
+    reactionsPoor: [
+      'Aufidio mira el sello maltratado. "En campaña, por menos que esto, se azota a un correo."',
+      'Aufidio lee en silencio y gruñe. "Tarde. Los hombres no esperan, mensajero. Los ríos tampoco."',
+    ],
+    reactionsFailed: [
+      'Aufidio oye que la carta se perdió y aprieta la mandíbula. "Entonces el enemigo sabe lo que nosotros no."',
+      'Aufidio te da la espalda. "Vete. Y reza para que esa carta no aparezca en la tienda equivocada."',
+    ],
+    epilogueReliable:
+        'Entre los veteranos de la Decimotercera se dice que tus cartas llegan antes que las órdenes. Brindan por ti.',
+    epilogueUnreliable:
+        'En los campamentos del norte ya no te confían cartas selladas. Solo recados que no importan.',
   ),
 ];
 

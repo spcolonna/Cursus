@@ -59,6 +59,26 @@ int skillScore(int level, int required) {
   return level <= cap ? level * 15 : cap * 15 + (level - cap) * 2;
 }
 
+/// Lo que la fatiga resta a la tirada (Supervivencia 9/10 la atenúa).
+int fatiguePenaltyFor(Messenger? m) {
+  if (m == null) return 0;
+  final base = m.fatigue >= 70 ? 15 : m.fatigue >= 40 ? 7 : 0;
+  return (base * SkillPerks.fatiguePenaltyFactor(m)).round();
+}
+
+/// Salud por debajo de la cual el mensajero rinde menos, y la de "malherido".
+const int kHealthHurt = 50;
+const int kHealthBadlyHurt = 25;
+
+/// Lo que las heridas restan a la tirada: un mensajero golpeado resuelve
+/// peor, así que curarse y descansar antes de salir importa.
+int healthPenaltyFor(Messenger? m) {
+  if (m == null) return 0;
+  if (m.health < kHealthBadlyHurt) return 12;
+  if (m.health < kHealthHurt) return 5;
+  return 0;
+}
+
 /// Las opciones sin habilidad cuentan como oficio básico (nivel 1): con la
 /// banda de azar de 50 puntos, sin esto la vía prudente fallaba más que la
 /// arriesgada y convenía ignorar el evento.

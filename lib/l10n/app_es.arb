@@ -991,6 +991,7 @@
       }
     }
   },
+  "resultPackageLost": "Misión fallida: el mensaje se perdió en el camino. No hay paga.",
   "resultInjured": "Llegaste herido: descansa antes de salir",
   "resultRepUp": "{faction} te tiene más en cuenta (+{value})",
   "@resultRepUp": {
@@ -1269,6 +1270,15 @@
       }
     }
   },
+  "outcomePackageWorse": "Paquete: {state}",
+  "@outcomePackageWorse": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "outcomePackageLost": "Paquete perdido",
   "outcomeTravelTime": "+{minutes}m de viaje",
   "@outcomeTravelTime": {
     "placeholders": {

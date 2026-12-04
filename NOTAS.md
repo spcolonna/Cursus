@@ -8,6 +8,15 @@ Punto de partida para un chat nuevo. Los números de diseño viven en `docs/GDD_
 - Economía (2026-11-24): factor de ruta `0,6 + 0,12·log2(h+1) + 0,15·peligro` (0,7-1,5). Paga por nota 98/72/55/42/12 desde 2026-11-27 (ver abajo); día completo ~350 al arrancar → ~435 avanzado (objetivo 435). La tienda de recuperación consume ~20-45/día por el descanso pasivo. Sellos ~1,06-1,29/día (camino a 10 en ~6 semanas). Aureos ~1,43/día (2.º anuncio del día = 1 Aureo, máx. 1).
 - Descanso pasivo (`Messenger.recoverWhileResting`, se aplica al cargar Home): sin misión −5 fatiga y +5 salud por hora; el herido vuelve a salir con 50 de salud (~10 h).
 
+## Consecuencias de las entregas (2026-12-04)
+
+Fases 1, 2 y 4 del plan hechas (detalle en GDD §2.1 y §3.2, tests en `test/consequences_test.dart`):
+- Salud <50 resta 5 a la tirada, <25 resta 12 (`healthPenaltyFor`); el pronóstico avisa "herido"/"malherido".
+- Paquete: un escalón por golpe hasta perdido; salud 0 en el camino = perdido. Perdido = F, 0 de paga, −3 con el patrón de la ruta. Chip en la pantalla del evento y aviso en el resultado.
+- Historia: marca `perf_<arco>_<cap>_<good|poor|failed>`, ±Gremio, reacción del personaje (2 frases por caso y arco) y epílogo de arco fiable/poco fiable.
+- Pendiente del plan: fase 3 (plazos reales con bonus/castigo y eventos de consecuencia por llegar tarde), fase 5 (riesgo que escala con ruta y capítulo), fase 6 (estabilidad del imperio). Las marcas `perf_*` todavía no eligen variantes de capítulo: se pueden usar en `requiredFlag` de eventos/capítulos nuevos.
+- Sin simular todavía el impacto en la economía: con la espiral salud→fallo, el novato que sale golpeado pierde más paquetes. Re-simular antes del lanzamiento.
+
 ## Pendientes
 
 - Balance: "1 evento cada 8 h" auditado en las 25 rutas (2026-11-24): todas cumplen, hueco máximo 7,2 h (real_03); lo traba `content_validator_test.dart`. El simulador no vive en el repo: se rearma como test temporal (OutcomeRoller + allRealMissions/allRealEvents, 3 sesiones/día).

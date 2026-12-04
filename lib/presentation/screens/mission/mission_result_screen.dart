@@ -545,7 +545,10 @@ class _WhatChanged extends StatelessWidget {
         completion.repDelta.isNotEmpty ||
         completion.journalEntry != null ||
         flagLines.isNotEmpty ||
-        completion.endingTitle != null;
+        completion.endingTitle != null ||
+        completion.packageLost ||
+        completion.deliveryReaction != null ||
+        completion.arcEpilogue != null;
     if (!hasAnything) return const SizedBox.shrink();
 
     return Container(
@@ -566,6 +569,46 @@ class _WhatChanged extends StatelessWidget {
                   color: AppColors.inkSoft, letterSpacing: 1.2)),
         ]),
         const SizedBox(height: 12),
+
+        // Misión fallida: es lo primero que hay que saber.
+        if (completion.packageLost) ...[
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: AppColors.paperDeep,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: AppColors.cinnabar, width: 2),
+            ),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Icon(Icons.close, color: AppColors.cinnabar, size: 22),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(AppLocalizations.of(context).resultPackageLost,
+                    style: AppTextStyles.ui(14,
+                        color: AppColors.ink, weight: FontWeight.bold)),
+              ),
+            ]),
+          ),
+          const SizedBox(height: 12),
+        ],
+
+        // Lo que dijo quien encargó el capítulo y cómo te recuerda el arco.
+        for (final line in [
+          completion.deliveryReaction,
+          completion.arcEpilogue,
+        ].whereType<String>())
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Icon(Icons.record_voice_over_outlined,
+                  size: 15, color: AppColors.inkSoft),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(line, style: AppTextStyles.proseItalic(size: 14)),
+              ),
+            ]),
+          ),
 
         // Ilustración del final, si ya existe (sin archivo no ocupa lugar).
         if (completion.endingId case final id?

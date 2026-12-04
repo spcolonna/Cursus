@@ -405,13 +405,21 @@ class AutoResolveExpiredEventsUseCase {
           .roll(option, messenger, false,
               routeMinutes: plannedRouteMinutes(frozenAt))
           .outcome;
+      final worstPackage = packageAfterEvent(
+        frozenAt.packageState,
+        hit: raw.packageState != PackageState.intact,
+        healthAfter: messenger == null
+            ? 100
+            : (messenger.health + raw.healthDelta).clamp(0, 100),
+        isTutorial: frozenAt.isTutorial,
+      );
       final outcome = EventOutcome(
         type: raw.type,
         narrative: ds('ui.instinct.narrative.${raw.type.name}',
             {'option': option.text.toLowerCase()}),
         healthDelta: raw.healthDelta,
         timeDeltaMinutes: raw.timeDeltaMinutes,
-        packageState: raw.packageState,
+        packageState: worstPackage,
         chosenOptionText: ds('ui.instinct.option', {'option': option.text}),
       );
 
@@ -419,10 +427,6 @@ class AutoResolveExpiredEventsUseCase {
       // Primero se congela (corre los eventos siguientes) y recién después
       // se marca resuelto, sobre la lista ya corrida.
       final frozen = frozenAt;
-      final worstPackage =
-          outcome.packageState.index > frozen.packageState.index
-              ? outcome.packageState
-              : frozen.packageState;
       final events = frozen.events.map((e) {
         if (e.id == expired.id) {
           return e.copyWith(status: EventStatus.resolved, outcome: outcome);
@@ -1073,6 +1077,12 @@ class MissionCompletion {
   final bool injured;
   /// Posta amiga que alivió la fatiga al llegar ([RestStop]).
   final String? restStop;
+  /// El paquete se perdió en el camino: misión fallida, sin paga.
+  final bool packageLost;
+  /// Lo que dijo quien encargó el capítulo al ver cómo llegó el mensaje.
+  final String? deliveryReaction;
+  /// Línea final del arco según si fuiste de fiar en sus capítulos.
+  final String? arcEpilogue;
 
   const MissionCompletion({
     required this.result,
@@ -1088,6 +1098,9 @@ class MissionCompletion {
     this.isReplay = false,
     this.injured = false,
     this.restStop,
+    this.packageLost = false,
+    this.deliveryReaction,
+    this.arcEpilogue,
   });
 }
 
@@ -1165,14 +1178,20 @@ class CompleteMissionUseCase {
     final resolved = mission.events.where((e) => e.status == EventStatus.resolved);
     final decisionScore = decisionScoreFor(resolved);
     final total = timeScore * 0.30 + packageScore * 0.35 + decisionScore * 0.35;
-    final grade = switch (total) {
-      >= 90 => 'S', >= 75 => 'A', >= 60 => 'B', >= 40 => 'C', _ => 'F',
-    };
+    // Paquete perdido: la misión fracasó. No hay nota que salvar ni paga.
+    final packageLost = mission.packageState == PackageState.lost;
+    final grade = packageLost
+        ? 'F'
+        : switch (total) {
+            >= 90 => 'S', >= 75 => 'A', >= 60 => 'B', >= 40 => 'C', _ => 'F',
+          };
     // Paga = tabla por nota × factor de la ruta (fijado al aceptar).
-    final baseReward = (gradeBaseReward(grade) * mission.payFactor).round();
+    final baseReward = packageLost
+        ? 0
+        : (gradeBaseReward(grade) * mission.payFactor).round();
     // Perks: Contactos 6-10 (+5% a +20%) y Velocidad 10 (+25 en nota S).
     var denarioReward = baseReward;
-    if (messenger != null) {
+    if (messenger != null && !packageLost) {
       denarioReward =
           (baseReward * SkillPerks.payMultiplier(messenger)).round();
       if (grade == 'S') denarioReward += SkillPerks.gradeSBonus(messenger);
@@ -1204,6 +1223,8 @@ class CompleteMissionUseCase {
     String? endingId;
     var endingIsNew = false;
     var isReplay = false;
+    String? deliveryReaction;
+    String? arcEpilogue;
     final replayWorld = await _world.getState();
     if (mission.arcId != null && replayWorld.isReplaying(mission.arcId)) {
       // Recorrido de un arco ya terminado: no toca reputación ni diario, y
@@ -1246,16 +1267,44 @@ class CompleteMissionUseCase {
     } else if (mission.arcId != null) {
       final config = _content.storyMissionById(mission.routeId);
       if (config != null) {
-        repDelta = config.repDeltaOnComplete ?? const {};
-        flagsSet = config.setFlagsOnComplete ?? const [];
+        // Cómo llegó el mensaje pesa en la historia: queda una marca del
+        // capítulo, el Gremio lo anota y quien lo encargó reacciona.
+        final perf = deliveryPerformance(grade, packageLost: packageLost);
+        final arc =
+            _content.arcs.where((a) => a.id == config.arcId).firstOrNull;
+        final chapterRep = <Faction, int>{
+          for (final e in (config.repDeltaOnComplete ?? const {}).entries)
+            // Con el mensaje perdido, nadie agradece nada: solo quedan las
+            // pérdidas del capítulo.
+            if (!packageLost || e.value < 0) e.key: e.value,
+        };
+        final perfRep = deliveryRepDelta(perf);
+        if (perfRep != 0) {
+          chapterRep[Faction.guild] = (chapterRep[Faction.guild] ?? 0) + perfRep;
+        }
+        chapterRep.removeWhere((_, v) => v == 0);
+        final perfFlag = deliveryFlag(config.arcId, config.stage, perf);
+        repDelta = chapterRep;
+        flagsSet = [
+          ...?config.setFlagsOnComplete,
+          if (perfFlag != null) perfFlag,
+        ];
         journalEntry = config.journalEntry;
         endingTitle = config.endingTitle;
         endingId = config.endingId;
+        deliveryReaction = arc?.reactionFor(perf, config.stage);
         var world = await _world.getState();
         world = world
-            .applyRepDeltas(config.repDeltaOnComplete)
-            .addFlags(config.setFlagsOnComplete)
+            .applyRepDeltas(chapterRep)
+            .addFlags(flagsSet)
             .addJournal(config.journalEntry);
+        if (deliveryReaction != null) world = world.addJournal(deliveryReaction);
+        if (config.isFinal && arc != null) {
+          // Al cerrar el arco, el epílogo recuerda si fuiste de fiar.
+          arcEpilogue =
+              arc.epilogueFor(arcReliability(world.flags, config.arcId));
+          if (arcEpilogue != null) world = world.addJournal(arcEpilogue);
+        }
         if (config.isFinal) {
           endingIsNew = true;
           world = world.copyWith(
@@ -1275,7 +1324,13 @@ class CompleteMissionUseCase {
     } else if (!mission.isTutorial) {
       // Ruta real: quien la encarga te tiene más en cuenta si llegó bien.
       final patron = _content.routeById(mission.routeId)?.patron;
-      if (patron != null) {
+      if (patron != null && packageLost) {
+        // Perder el encargo cuesta reputación siempre, sin tope diario.
+        final world = await _world.getState();
+        await _world.saveState(
+            world.applyRepDeltas({patron: kLostPackageRepPenalty}));
+        repDelta = {patron: kLostPackageRepPenalty};
+      } else if (patron != null) {
         final world = await _world.getState();
         final gain =
             world.applyPatronDelivery(patron, grade, dateKey(GameClock.now()));
@@ -1342,6 +1397,9 @@ class CompleteMissionUseCase {
       isReplay: isReplay,
       injured: injured,
       restStop: restStop?.name,
+      packageLost: packageLost,
+      deliveryReaction: deliveryReaction,
+      arcEpilogue: arcEpilogue,
     );
   }
 }
@@ -1372,6 +1430,9 @@ class EventResolution {
   final List<String> flagsSet;
   /// Nota que quedó en el diario, si la opción dejaba una.
   final String? journalNote;
+  /// El paquete empeoró en este evento (su estado nuevo está en
+  /// `outcome.packageState`; `lost` es misión fallida).
+  final bool packageWorsened;
 
   const EventResolution({
     required this.outcome,
@@ -1384,6 +1445,7 @@ class EventResolution {
     this.result,
     this.repDelta,
     this.journalNote,
+    this.packageWorsened = false,
   });
 }
 
@@ -1443,12 +1505,23 @@ class ResolveEventUseCase {
     final usedSkill = optionSkill ??
         (messenger == null ? null : freeOptionXpSkill(messenger));
     final xpPerEvent = optionSkill != null ? kXpPerEvent : kFreeOptionXp;
+    // El paquete solo empeora: un éxito posterior no repara el daño previo.
+    final worstPackage = packageAfterEvent(
+      mission.packageState,
+      hit: raw.packageState != PackageState.intact,
+      healthAfter: messenger == null
+          ? 100
+          : (messenger.health + raw.healthDelta).clamp(0, 100),
+      isTutorial: mission.isTutorial,
+    );
+
     final outcome = EventOutcome(
       type: raw.type,
       narrative: raw.narrative,
       healthDelta: raw.healthDelta,
       timeDeltaMinutes: raw.timeDeltaMinutes,
-      packageState: raw.packageState,
+      // Cómo quedó el paquete tras el evento (no el golpe en sí).
+      packageState: worstPackage,
       chosenOptionText: option.text,
       usedSkill: usedSkill,
       xpGained: usedSkill == null ? 0 : xpPerEvent,
@@ -1481,11 +1554,6 @@ class ResolveEventUseCase {
     // El siguiente evento queda `pending`: aparece recién en su `triggersAt`.
 
     final newProgress = eventProgressPct(updatedEvents);
-
-    // El paquete solo empeora: un éxito posterior no repara el daño previo.
-    final worstPackage = outcome.packageState.index > mission.packageState.index
-        ? outcome.packageState
-        : mission.packageState;
 
     final updatedMission = mission
         .copyWith(
@@ -1525,6 +1593,7 @@ class ResolveEventUseCase {
       scoreFactors: roll.factors,
       flagsSet: option.setFlags ?? const <String>[],
       journalNote: option.journalNote,
+      packageWorsened: worstPackage != mission.packageState,
     );
   }
 
@@ -1557,6 +1626,22 @@ class ResolveEventUseCase {
 }
 
 // ─── Tirada de un evento ─────────────────────────────────────────────────────
+/// Cómo queda el paquete después de un evento. Cada golpe lo empeora un
+/// escalón (mojado → dañado → comprometido → perdido) y un éxito posterior no
+/// lo repara. Si el mensajero cae en el camino (salud en 0), el mensaje se
+/// pierde con él. En el tutorial nada se pierde.
+PackageState packageAfterEvent(
+  PackageState current, {
+  required bool hit,
+  required int healthAfter,
+  required bool isTutorial,
+}) {
+  if (isTutorial) return current;
+  if (healthAfter <= 0) return PackageState.lost;
+  if (!hit || current == PackageState.lost) return current;
+  return PackageState.values[current.index + 1];
+}
+
 // La comparten la resolución del jugador y el instinto (auto-resolución): un
 // evento ignorado tira los mismos dados que uno contestado.
 class OutcomeRoller {
@@ -1610,20 +1695,20 @@ class OutcomeRoller {
         label: ds('ui.factor.risk', {'level': _riskLabel(effectiveRisk)}),
         value: -riskPenalty(effectiveRisk)));
     // La fatiga alta deteriora el desempeño (Supervivencia 9/10 la atenúa).
-    final fatigue = messenger?.fatigue ?? 0;
-    final fatigueFactor =
-        messenger == null ? 1.0 : SkillPerks.fatiguePenaltyFactor(messenger);
-    var fatiguePenalty = 0;
-    if (fatigue >= 70) {
-      fatiguePenalty = (15 * fatigueFactor).round();
-    } else if (fatigue >= 40) {
-      fatiguePenalty = (7 * fatigueFactor).round();
-    }
+    final fatiguePenalty = fatiguePenaltyFor(messenger);
     if (fatiguePenalty != 0) {
       score -= fatiguePenalty;
-      factors.add(
-          ScoreFactor(label: ds('ui.factor.fatigue', {'value': fatigue}),
-              value: -fatiguePenalty));
+      factors.add(ScoreFactor(
+          label: ds('ui.factor.fatigue', {'value': messenger!.fatigue}),
+          value: -fatiguePenalty));
+    }
+    // Las heridas también pesan: con poca salud se resuelve peor.
+    final healthPenalty = healthPenaltyFor(messenger);
+    if (healthPenalty != 0) {
+      score -= healthPenalty;
+      factors.add(ScoreFactor(
+          label: ds('ui.factor.health', {'value': messenger!.health}),
+          value: -healthPenalty));
     }
     final luck = _rng.nextInt(kLuckMax - kLuckMin + 1) + kLuckMin;
     score += luck;

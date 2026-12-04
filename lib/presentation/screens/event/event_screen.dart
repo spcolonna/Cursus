@@ -792,6 +792,7 @@ class _OutcomeView extends StatelessWidget {
             ],
 
             if (outcome.healthDelta != 0 ||
+                resolution.packageWorsened ||
                 outcome.timeDeltaMinutes != 0 ||
                 (repDelta?.isNotEmpty ?? false) ||
                 (outcome.xpGained > 0 && outcome.usedSkill != null) ||
@@ -812,6 +813,19 @@ class _OutcomeView extends StatelessWidget {
                       color: outcome.healthDelta > 0
                           ? AppColors.verdigris
                           : AppColors.cinnabar,
+                    ),
+                  // El paquete empeoró: cada golpe lo acerca a perderse.
+                  if (resolution.packageWorsened)
+                    GameChip(
+                      outcome.packageState == PackageState.lost
+                          ? AppLocalizations.of(context).outcomePackageLost
+                          : AppLocalizations.of(context).outcomePackageWorse(
+                              outcome.packageState.label),
+                      icon: outcome.packageState == PackageState.lost
+                          ? Icons.close
+                          : Icons.inventory_2_outlined,
+                      size: GameChipSize.medium,
+                      color: AppColors.cinnabar,
                     ),
                   if (outcome.timeDeltaMinutes != 0)
                     GameChip(

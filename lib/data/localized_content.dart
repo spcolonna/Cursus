@@ -231,6 +231,20 @@ extension StoryArcDefL10n on StoryArcDef {
         stageCount: stageCount,
         minRank: minRank,
         requiredArc: requiredArc,
+        reactionsGood: [
+          for (var i = 0; i < reactionsGood.length; i++)
+            _t('$id.reaction_good.$i', reactionsGood[i]),
+        ],
+        reactionsPoor: [
+          for (var i = 0; i < reactionsPoor.length; i++)
+            _t('$id.reaction_poor.$i', reactionsPoor[i]),
+        ],
+        reactionsFailed: [
+          for (var i = 0; i < reactionsFailed.length; i++)
+            _t('$id.reaction_failed.$i', reactionsFailed[i]),
+        ],
+        epilogueReliable: _tn('$id.epilogue_reliable', epilogueReliable),
+        epilogueUnreliable: _tn('$id.epilogue_unreliable', epilogueUnreliable),
       );
 }
 
@@ -368,6 +382,17 @@ Map<String, String> contentKeys() {
   }
   for (final a in storyArcs) {
     put('${a.id}.title', a.title);
+    for (var i = 0; i < a.reactionsGood.length; i++) {
+      put('${a.id}.reaction_good.$i', a.reactionsGood[i]);
+    }
+    for (var i = 0; i < a.reactionsPoor.length; i++) {
+      put('${a.id}.reaction_poor.$i', a.reactionsPoor[i]);
+    }
+    for (var i = 0; i < a.reactionsFailed.length; i++) {
+      put('${a.id}.reaction_failed.$i', a.reactionsFailed[i]);
+    }
+    put('${a.id}.epilogue_reliable', a.epilogueReliable);
+    put('${a.id}.epilogue_unreliable', a.epilogueUnreliable);
   }
   for (final h in endingHints.entries) {
     put('${h.key}.hint', h.value);
