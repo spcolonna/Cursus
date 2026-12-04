@@ -306,7 +306,7 @@ Navy profundo + oro/pergamino, tipografías **Fredoka** (títulos) + **Nunito** 
 
 ### Arte y sonido
 
-Todo se ve completo sin ilustraciones: lo que no está dibujado a mano se pinta por código, y cada ilustración que se agrega reemplaza a su respaldo sin tocar código (`ArtImage`, [ART_PROMPTS.md](ART_PROMPTS.md)).
+Todo se ve completo sin ilustraciones: lo que no está dibujado a mano se pinta por código, y cada ilustración que se agrega reemplaza a su respaldo sin tocar código (`ArtImage`, [CHATGPT_PROMPTS.md](CHATGPT_PROMPTS.md)).
 
 | Pieza | Por código | Ilustración opcional |
 |---|---|---|
@@ -369,7 +369,7 @@ Todo se ve completo sin ilustraciones: lo que no está dibujado a mano se pinta 
 ### Historial
 
 - **v2.5 (2026-10-06):** profundidad narrativa (§3.1 y §3.2). Arco 2 "La Taberna del Buey" (Lucius, 5 capítulos, 14 eventos, 3 finales con premio), los tres finales del arco 1 abren algo, opciones secretas en los capítulos III-V, 9 eventos de consecuencia y opciones de facción en eventos comunes. Motor de selección de eventos con peso, memoria y eventos de una vez (con migración del mundo), historia en varios arcos y capítulo cerrado por rango en el Home.
-- **v2.4 (2026-10-06):** arte y sonido (§8). Mapa de Italia y de Roma con la ruta en vivo, escenarios de evento por categoría con cielo según la hora, mensajero con capa, petasos y cara según su estado, árbol de caminos visual con sellos de cera, notas y facciones como insignias, monedas que vuelan, 17 efectos sintetizados. Los eventos guardan su id de contenido, escenario y personaje (con migración), y toda pieza acepta una ilustración que reemplaza al dibujo por código (ART_PROMPTS.md).
+- **v2.4 (2026-10-06):** arte y sonido (§8). Mapa de Italia y de Roma con la ruta en vivo, escenarios de evento por categoría con cielo según la hora, mensajero con capa, petasos y cara según su estado, árbol de caminos visual con sellos de cera, notas y facciones como insignias, monedas que vuelan, 17 efectos sintetizados. Los eventos guardan su id de contenido, escenario y personaje (con migración), y toda pieza acepta una ilustración que reemplaza al dibujo por código (CHATGPT_PROMPTS.md).
 - **v2.3 (2026-10-06):** analytics. Diccionario de eventos y métricas de retención definidos en código, sesión con corte a los 30 min, registro local de días activos, exportación para la beta y opt-out (§9, ANALYTICS.md).
 - **v2.2 (2026-10-05):** paga por ruta, 26 logros con títulos y celebraciones; reputación con escalones que abren rutas (las primeras de rango 4 y 5), tarifa de facción y cambio de contrato; encargos semanales con NPCs (§4.6-4.7).
 

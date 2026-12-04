@@ -1,8 +1,8 @@
 # Prompts para ChatGPT, uno por imagen
 
 Prompts para generar las ilustraciones de Via Imperia con **ChatGPT**. Están en inglés porque así sigue mejor las
-instrucciones. Qué pieza va en qué lugar, y por qué, está en [GEMINI_ASSETS.md](GEMINI_ASSETS.md), la especificación
-de referencia. Este archivo sale de esa especificación: si cambia una pieza allá, se cambia acá.
+instrucciones. **Es el único archivo de prompts del juego:** cada imagen que el juego usa está acá, con su prompt,
+qué adjuntar y el comando que la deja en su lugar.
 
 **Cómo usarlos:**
 - **Un prompt = una imagen = una conversación nueva.** Copiá el bloque gris entero y pegalo; arranca a generar sin
@@ -30,13 +30,15 @@ detalles la parte que después se recorta (portada a 9:19,5, escenarios a 9:16, 
 |---|---|---|---|
 | **Portada** | `assets/art/title/` | 1 | **1** |
 | Capítulos, Arco 3 «El águila de la Decimotercera» | `assets/art/story/` | 10 | **1** (`legion_1`) |
+| Retratos de los mensajeros | `assets/art/messengers/` | 8 | **8** |
 | Escenarios de eventos | `assets/art/scenes/` | 10 | 0 |
 | Retratos | `assets/art/npcs/` | 13 | 0 |
 | Capítulos, Arco 1 «La sombra del Senado» | `assets/art/story/` | 9 | 0 |
 | Capítulos, Arco 2 «La taberna del Buey» | `assets/art/story/` | 9 | 0 |
 | Finales de arco + gráfico de Google Play | `assets/art/endings/`, `assets/store/` | 10 | 0 |
 
-Total: 62 imágenes, 60 integradas al 2026-11-02. **Faltan 2**, y son las primeras de este archivo. La del capítulo
+Total: 70 imágenes, 60 integradas (verificado contra el código el 2026-12-04). **Faltan 10**, y son las de
+«Pendientes»: no generes nada de «Ya integradas» salvo que quieras reemplazar una. La del capítulo
 `lucius_1` se usa en sus tres caminos. Los retratos se guardan como JPG (fondo opaco, 10 veces más livianos que PNG).
 
 ---
@@ -113,6 +115,222 @@ REFERENCES: If images are attached, match the attached road scene (style master)
 STYLE: Digital illustration imitating a Pompeian fresco, in flat layered silhouettes: simple bold shapes in 3 to 5 depth layers, two-tone shading at most per shape (no airbrush gradients; only the sky may have a gentle gradient), thin ink-brown contour lines (#231A16) on figures, buildings and important objects, matte mineral pigments on lime plaster with a very subtle plaster grain (the image must not look damaged, old or dirty), distant layers fade toward the horizon color. Figures stylized but naturally proportioned (about 7 heads tall) with simple faces like Roman wall paintings or Fayum portraits: almond eyes, straight noses, small mouths, restrained expressions. One clear light direction, flat shadow shapes. Strict palette: lime white #F2E8D5, warm parchment #E6D8BE, yellow ochre #D9A441 (gold is always painted as ochre, never metallic), cinnabar red #A8322D, Egyptian blue #2F5D9E, verdigris #3F7F72, Tyrian purple #6B3E6E (sparingly), olive #6E7F4E, cypress green #2C4231, ink brown-black #231A16. Mood: quiet, slightly mysterious, warm even at night, adult storybook; danger is suggested, never shown. Late Roman Republic, Italy, 50 BC, historically grounded. Not cartoonish, not anime, not a photograph, not a 3D render.
 
 DO NOT INCLUDE: any text, letters, numbers or inscriptions anywhere (signs, scrolls, maps, seals, pediments, milestones; writing is only sealed or illegible marks); logo, watermark or signature; frame, border, white margin, rounded corners, vignette, paper edge or a photo of a fresco on a wall (the painting fills the canvas edge to edge); transparency or checkerboard; a grid, collage or diptych; lens effects (bokeh, flare, blur); medieval elements (castles, Gothic arches, plate armor, knights, heraldic shields, horned helmets), stirrups, crossbows, banners with letters, crosses, paper books with bound pages, glass window panes, modern objects, fantasy creatures, magic glows, gore, blood, nudity; metallic gold, neon, navy-and-gold combinations.
+```
+
+## 3. Retratos de los mensajeros (8)
+
+Los mensajeros del jugador: uno por slot y por género, así los cuatro de una partida nunca comparten cara. El color
+de la capa y del muro es el del slot en el juego (borde, chips, mapa), no lo cambies. El juego pinta encima la fíbula
+de rango (abajo a la derecha), la marca de herido (abajo a la izquierda) y la sombra de agotado: por eso van con
+expresión neutra, sin broche y con las esquinas de abajo despejadas. Si falta alguno, ese slot sigue con el retrato
+dibujado. Quedan en `assets/art/messengers/` a 640×768.
+
+### m_0
+
+Slot 1, hombre (el mensajero inicial). Hacé este primero: los otros 7 lo usan de referencia. **Adjuntá:** `road` (estilo). Guardala como `assets/art_raw/m_0.png`.
+
+```bash
+python3 tool/process_art.py assets/art_raw/m_0.png messenger m_0 --focus 0.35
+```
+
+```
+Generate exactly 1 image. Start generating immediately, without asking questions or requesting confirmation. One single image, not a grid or collage.
+
+Create a SQUARE image with a 1:1 aspect ratio (1024×1024), fully opaque.
+
+PURPOSE: The portrait of one of the player's couriers in a narrative mobile game set in Rome and Italy in 50 BC, about a civilian courier of a messenger guild. It is shown as a small rounded 5:6 card (sometimes only 34 pixels wide), so it is cropped on the left and right (only the central 83% of the width survives). The game draws a rank pin over the bottom-right corner and an injury mark over the bottom-left corner.
+
+SUBJECT: Portrait bust of a Roman courier. A man in his late twenties, straight dark brown hair cut short, clean-shaven, square jaw, sun-browned skin, steady determined eyes. Calm neutral expression. Wearing a hooded paenula travel cloak in cinnabar red #A8322D, closed at the chest, the hood down on the shoulders; a plain leather satchel strap across the chest; a wide-brimmed straw petasos hat hanging behind the shoulders on a cord (not on the head). Background: a plain flat painted wall in yellow ochre #D9A441, with a slightly darker thin band at the very bottom; NOT transparent.
+
+COMPOSITION: Head-and-shoulders bust, three-quarter view, looking slightly toward the viewer, like a Fayum portrait painted in fresco style. The head (chin to top of hair) fills about 40% of the image height, eyes at about 38% from the top, head centered horizontally, with plain wall on both sides of the shoulders. The chest and the two bottom corners stay plain (cloak and wall only). Strong value contrast between face and background so it reads at small size.
+
+REFERENCES: If images are attached, match the attached road scene (style master) for style, palette, line weight and texture.
+
+STYLE: Digital illustration imitating a Pompeian fresco, in flat layered silhouettes: simple bold shapes, two-tone shading at most per shape (no airbrush gradients), thin ink-brown contour lines (#231A16), matte mineral pigments on lime plaster with a very subtle plaster grain (the image must not look damaged, old or dirty). Simple face like Roman wall paintings or Fayum portraits: almond eyes, straight nose, small mouth, restrained expression. One clear light direction, flat shadow shapes. Strict palette: lime white #F2E8D5, warm parchment #E6D8BE, yellow ochre #D9A441 (gold is always painted as ochre, never metallic), cinnabar red #A8322D, Egyptian blue #2F5D9E, verdigris #3F7F72, Tyrian purple #6B3E6E, olive #6E7F4E, cypress green #2C4231, ink brown-black #231A16, plus the wall color named above. Mood: quiet, slightly mysterious, warm, adult storybook. Late Roman Republic, Italy, 50 BC, historically grounded. Not cartoonish, not anime, not a photograph, not a 3D render.
+
+DO NOT INCLUDE: any text, letters, numbers or inscriptions anywhere; logo, watermark or signature; frame, border, white margin, rounded corners, vignette, paper edge or a photo of a fresco on a wall (the painting fills the canvas edge to edge); transparency or checkerboard; a grid, collage or diptych; lens effects (bokeh, flare, blur); a brooch, fibula, badge or medal on the chest; the hat worn on the head; armor, helmet, weapon, toga; medieval elements, crosses, modern objects, fantasy elements, magic glows, blood; scenery or other people; metallic gold, neon, navy-and-gold combinations.
+```
+
+### m_1
+
+Slot 2, hombre. **Adjuntá:** `road` (estilo) y el `m_0` que ya generaste (para que los 8 salgan iguales de estilo y encuadre). Guardala como `assets/art_raw/m_1.png`.
+
+```bash
+python3 tool/process_art.py assets/art_raw/m_1.png messenger m_1 --focus 0.35
+```
+
+```
+Generate exactly 1 image. Start generating immediately, without asking questions or requesting confirmation. One single image, not a grid or collage.
+
+Create a SQUARE image with a 1:1 aspect ratio (1024×1024), fully opaque.
+
+PURPOSE: The portrait of one of the player's couriers in a narrative mobile game set in Rome and Italy in 50 BC, about a civilian courier of a messenger guild. It is shown as a small rounded 5:6 card (sometimes only 34 pixels wide), so it is cropped on the left and right (only the central 83% of the width survives). The game draws a rank pin over the bottom-right corner and an injury mark over the bottom-left corner.
+
+SUBJECT: Portrait bust of a Roman courier. A man in his thirties, olive skin, close-cropped black hair, short neatly trimmed black beard, calm watchful eyes, a thin face. Calm neutral expression. Wearing a hooded paenula travel cloak in Tyrian purple #6B3E6E, closed at the chest, the hood down on the shoulders; a plain leather satchel strap across the chest; a wide-brimmed straw petasos hat hanging behind the shoulders on a cord (not on the head). Background: a plain flat painted wall in pale sky blue #BFD9D6, with a slightly darker thin band at the very bottom; NOT transparent.
+
+COMPOSITION: Head-and-shoulders bust, three-quarter view, looking slightly toward the viewer, like a Fayum portrait painted in fresco style. The head (chin to top of hair) fills about 40% of the image height, eyes at about 38% from the top, head centered horizontally, with plain wall on both sides of the shoulders. The chest and the two bottom corners stay plain (cloak and wall only). Strong value contrast between face and background so it reads at small size.
+
+REFERENCES: If images are attached, match the attached road scene (style master) for style, palette, line weight and texture, and the attached courier portrait for framing, scale, line weight and level of detail. It is a DIFFERENT person: do not copy the face.
+
+STYLE: Digital illustration imitating a Pompeian fresco, in flat layered silhouettes: simple bold shapes, two-tone shading at most per shape (no airbrush gradients), thin ink-brown contour lines (#231A16), matte mineral pigments on lime plaster with a very subtle plaster grain (the image must not look damaged, old or dirty). Simple face like Roman wall paintings or Fayum portraits: almond eyes, straight nose, small mouth, restrained expression. One clear light direction, flat shadow shapes. Strict palette: lime white #F2E8D5, warm parchment #E6D8BE, yellow ochre #D9A441 (gold is always painted as ochre, never metallic), cinnabar red #A8322D, Egyptian blue #2F5D9E, verdigris #3F7F72, Tyrian purple #6B3E6E, olive #6E7F4E, cypress green #2C4231, ink brown-black #231A16, plus the wall color named above. Mood: quiet, slightly mysterious, warm, adult storybook. Late Roman Republic, Italy, 50 BC, historically grounded. Not cartoonish, not anime, not a photograph, not a 3D render.
+
+DO NOT INCLUDE: any text, letters, numbers or inscriptions anywhere; logo, watermark or signature; frame, border, white margin, rounded corners, vignette, paper edge or a photo of a fresco on a wall (the painting fills the canvas edge to edge); transparency or checkerboard; a grid, collage or diptych; lens effects (bokeh, flare, blur); a brooch, fibula, badge or medal on the chest; the hat worn on the head; armor, helmet, weapon, toga; medieval elements, crosses, modern objects, fantasy elements, magic glows, blood; scenery or other people; metallic gold, neon, navy-and-gold combinations.
+```
+
+### m_2
+
+Slot 3, hombre. **Adjuntá:** `road` (estilo) y el `m_0` que ya generaste (para que los 8 salgan iguales de estilo y encuadre). Guardala como `assets/art_raw/m_2.png`.
+
+```bash
+python3 tool/process_art.py assets/art_raw/m_2.png messenger m_2 --focus 0.35
+```
+
+```
+Generate exactly 1 image. Start generating immediately, without asking questions or requesting confirmation. One single image, not a grid or collage.
+
+Create a SQUARE image with a 1:1 aspect ratio (1024×1024), fully opaque.
+
+PURPOSE: The portrait of one of the player's couriers in a narrative mobile game set in Rome and Italy in 50 BC, about a civilian courier of a messenger guild. It is shown as a small rounded 5:6 card (sometimes only 34 pixels wide), so it is cropped on the left and right (only the central 83% of the width survives). The game draws a rank pin over the bottom-right corner and an injury mark over the bottom-left corner.
+
+SUBJECT: Portrait bust of a Roman courier. A lean young man around twenty, tousled light-brown hair, freckles across the nose, light skin with sunburnt cheeks, an eager half smile. Calm neutral expression. Wearing a hooded paenula travel cloak in Egyptian blue #2F5D9E, closed at the chest, the hood down on the shoulders; a plain leather satchel strap across the chest; a wide-brimmed straw petasos hat hanging behind the shoulders on a cord (not on the head). Background: a plain flat painted wall in lime white #F2E8D5, with a slightly darker thin band at the very bottom; NOT transparent.
+
+COMPOSITION: Head-and-shoulders bust, three-quarter view, looking slightly toward the viewer, like a Fayum portrait painted in fresco style. The head (chin to top of hair) fills about 40% of the image height, eyes at about 38% from the top, head centered horizontally, with plain wall on both sides of the shoulders. The chest and the two bottom corners stay plain (cloak and wall only). Strong value contrast between face and background so it reads at small size.
+
+REFERENCES: If images are attached, match the attached road scene (style master) for style, palette, line weight and texture, and the attached courier portrait for framing, scale, line weight and level of detail. It is a DIFFERENT person: do not copy the face.
+
+STYLE: Digital illustration imitating a Pompeian fresco, in flat layered silhouettes: simple bold shapes, two-tone shading at most per shape (no airbrush gradients), thin ink-brown contour lines (#231A16), matte mineral pigments on lime plaster with a very subtle plaster grain (the image must not look damaged, old or dirty). Simple face like Roman wall paintings or Fayum portraits: almond eyes, straight nose, small mouth, restrained expression. One clear light direction, flat shadow shapes. Strict palette: lime white #F2E8D5, warm parchment #E6D8BE, yellow ochre #D9A441 (gold is always painted as ochre, never metallic), cinnabar red #A8322D, Egyptian blue #2F5D9E, verdigris #3F7F72, Tyrian purple #6B3E6E, olive #6E7F4E, cypress green #2C4231, ink brown-black #231A16, plus the wall color named above. Mood: quiet, slightly mysterious, warm, adult storybook. Late Roman Republic, Italy, 50 BC, historically grounded. Not cartoonish, not anime, not a photograph, not a 3D render.
+
+DO NOT INCLUDE: any text, letters, numbers or inscriptions anywhere; logo, watermark or signature; frame, border, white margin, rounded corners, vignette, paper edge or a photo of a fresco on a wall (the painting fills the canvas edge to edge); transparency or checkerboard; a grid, collage or diptych; lens effects (bokeh, flare, blur); a brooch, fibula, badge or medal on the chest; the hat worn on the head; armor, helmet, weapon, toga; medieval elements, crosses, modern objects, fantasy elements, magic glows, blood; scenery or other people; metallic gold, neon, navy-and-gold combinations.
+```
+
+### m_3
+
+Slot 4, hombre. **Adjuntá:** `road` (estilo) y el `m_0` que ya generaste (para que los 8 salgan iguales de estilo y encuadre). Guardala como `assets/art_raw/m_3.png`.
+
+```bash
+python3 tool/process_art.py assets/art_raw/m_3.png messenger m_3 --focus 0.35
+```
+
+```
+Generate exactly 1 image. Start generating immediately, without asking questions or requesting confirmation. One single image, not a grid or collage.
+
+Create a SQUARE image with a 1:1 aspect ratio (1024×1024), fully opaque.
+
+PURPOSE: The portrait of one of the player's couriers in a narrative mobile game set in Rome and Italy in 50 BC, about a civilian courier of a messenger guild. It is shown as a small rounded 5:6 card (sometimes only 34 pixels wide), so it is cropped on the left and right (only the central 83% of the width survives). The game draws a rank pin over the bottom-right corner and an injury mark over the bottom-left corner.
+
+SUBJECT: Portrait bust of a Roman courier. A broad man in his forties, dark brown skin, shaved head, short beard flecked with grey, a small old scar through one eyebrow, patient eyes. Calm neutral expression. Wearing a hooded paenula travel cloak in verdigris #3F7F72, closed at the chest, the hood down on the shoulders; a plain leather satchel strap across the chest; a wide-brimmed straw petasos hat hanging behind the shoulders on a cord (not on the head). Background: a plain flat painted wall in Pompeian red #C4544A, with a slightly darker thin band at the very bottom; NOT transparent.
+
+COMPOSITION: Head-and-shoulders bust, three-quarter view, looking slightly toward the viewer, like a Fayum portrait painted in fresco style. The head (chin to top of hair) fills about 40% of the image height, eyes at about 38% from the top, head centered horizontally, with plain wall on both sides of the shoulders. The chest and the two bottom corners stay plain (cloak and wall only). Strong value contrast between face and background so it reads at small size.
+
+REFERENCES: If images are attached, match the attached road scene (style master) for style, palette, line weight and texture, and the attached courier portrait for framing, scale, line weight and level of detail. It is a DIFFERENT person: do not copy the face.
+
+STYLE: Digital illustration imitating a Pompeian fresco, in flat layered silhouettes: simple bold shapes, two-tone shading at most per shape (no airbrush gradients), thin ink-brown contour lines (#231A16), matte mineral pigments on lime plaster with a very subtle plaster grain (the image must not look damaged, old or dirty). Simple face like Roman wall paintings or Fayum portraits: almond eyes, straight nose, small mouth, restrained expression. One clear light direction, flat shadow shapes. Strict palette: lime white #F2E8D5, warm parchment #E6D8BE, yellow ochre #D9A441 (gold is always painted as ochre, never metallic), cinnabar red #A8322D, Egyptian blue #2F5D9E, verdigris #3F7F72, Tyrian purple #6B3E6E, olive #6E7F4E, cypress green #2C4231, ink brown-black #231A16, plus the wall color named above. Mood: quiet, slightly mysterious, warm, adult storybook. Late Roman Republic, Italy, 50 BC, historically grounded. Not cartoonish, not anime, not a photograph, not a 3D render.
+
+DO NOT INCLUDE: any text, letters, numbers or inscriptions anywhere; logo, watermark or signature; frame, border, white margin, rounded corners, vignette, paper edge or a photo of a fresco on a wall (the painting fills the canvas edge to edge); transparency or checkerboard; a grid, collage or diptych; lens effects (bokeh, flare, blur); a brooch, fibula, badge or medal on the chest; the hat worn on the head; armor, helmet, weapon, toga; medieval elements, crosses, modern objects, fantasy elements, magic glows, blood; scenery or other people; metallic gold, neon, navy-and-gold combinations.
+```
+
+### f_0
+
+Slot 1, mujer (la mensajera inicial). **Adjuntá:** `road` (estilo) y el `m_0` que ya generaste (para que los 8 salgan iguales de estilo y encuadre). Guardala como `assets/art_raw/f_0.png`.
+
+```bash
+python3 tool/process_art.py assets/art_raw/f_0.png messenger f_0 --focus 0.35
+```
+
+```
+Generate exactly 1 image. Start generating immediately, without asking questions or requesting confirmation. One single image, not a grid or collage.
+
+Create a SQUARE image with a 1:1 aspect ratio (1024×1024), fully opaque.
+
+PURPOSE: The portrait of one of the player's couriers in a narrative mobile game set in Rome and Italy in 50 BC, about a civilian courier of a messenger guild. It is shown as a small rounded 5:6 card (sometimes only 34 pixels wide), so it is cropped on the left and right (only the central 83% of the width survives). The game draws a rank pin over the bottom-right corner and an injury mark over the bottom-left corner.
+
+SUBJECT: Portrait bust of a Roman courier. A woman in her late twenties, dark brown hair braided and pinned close to the head, strong straight brows, sun-browned skin, steady determined eyes. Calm neutral expression. Wearing a hooded paenula travel cloak in cinnabar red #A8322D, closed at the chest, the hood down on the shoulders; a plain leather satchel strap across the chest; a wide-brimmed straw petasos hat hanging behind the shoulders on a cord (not on the head). Background: a plain flat painted wall in yellow ochre #D9A441, with a slightly darker thin band at the very bottom; NOT transparent.
+
+COMPOSITION: Head-and-shoulders bust, three-quarter view, looking slightly toward the viewer, like a Fayum portrait painted in fresco style. The head (chin to top of hair) fills about 40% of the image height, eyes at about 38% from the top, head centered horizontally, with plain wall on both sides of the shoulders. The chest and the two bottom corners stay plain (cloak and wall only). Strong value contrast between face and background so it reads at small size.
+
+REFERENCES: If images are attached, match the attached road scene (style master) for style, palette, line weight and texture, and the attached courier portrait for framing, scale, line weight and level of detail. It is a DIFFERENT person: do not copy the face.
+
+STYLE: Digital illustration imitating a Pompeian fresco, in flat layered silhouettes: simple bold shapes, two-tone shading at most per shape (no airbrush gradients), thin ink-brown contour lines (#231A16), matte mineral pigments on lime plaster with a very subtle plaster grain (the image must not look damaged, old or dirty). Simple face like Roman wall paintings or Fayum portraits: almond eyes, straight nose, small mouth, restrained expression. One clear light direction, flat shadow shapes. Strict palette: lime white #F2E8D5, warm parchment #E6D8BE, yellow ochre #D9A441 (gold is always painted as ochre, never metallic), cinnabar red #A8322D, Egyptian blue #2F5D9E, verdigris #3F7F72, Tyrian purple #6B3E6E, olive #6E7F4E, cypress green #2C4231, ink brown-black #231A16, plus the wall color named above. Mood: quiet, slightly mysterious, warm, adult storybook. Late Roman Republic, Italy, 50 BC, historically grounded. Not cartoonish, not anime, not a photograph, not a 3D render.
+
+DO NOT INCLUDE: any text, letters, numbers or inscriptions anywhere; logo, watermark or signature; frame, border, white margin, rounded corners, vignette, paper edge or a photo of a fresco on a wall (the painting fills the canvas edge to edge); transparency or checkerboard; a grid, collage or diptych; lens effects (bokeh, flare, blur); a brooch, fibula, badge or medal on the chest; the hat worn on the head; armor, helmet, weapon, toga; medieval elements, crosses, modern objects, fantasy elements, magic glows, blood; scenery or other people; metallic gold, neon, navy-and-gold combinations.
+```
+
+### f_1
+
+Slot 2, mujer. **Adjuntá:** `road` (estilo) y el `m_0` que ya generaste (para que los 8 salgan iguales de estilo y encuadre). Guardala como `assets/art_raw/f_1.png`.
+
+```bash
+python3 tool/process_art.py assets/art_raw/f_1.png messenger f_1 --focus 0.35
+```
+
+```
+Generate exactly 1 image. Start generating immediately, without asking questions or requesting confirmation. One single image, not a grid or collage.
+
+Create a SQUARE image with a 1:1 aspect ratio (1024×1024), fully opaque.
+
+PURPOSE: The portrait of one of the player's couriers in a narrative mobile game set in Rome and Italy in 50 BC, about a civilian courier of a messenger guild. It is shown as a small rounded 5:6 card (sometimes only 34 pixels wide), so it is cropped on the left and right (only the central 83% of the width survives). The game draws a rank pin over the bottom-right corner and an injury mark over the bottom-left corner.
+
+SUBJECT: Portrait bust of a Roman courier. A woman in her thirties, olive skin, black hair gathered in a low knot at the nape, small plain ochre earrings, a wry closed-mouth half smile. Calm neutral expression. Wearing a hooded paenula travel cloak in Tyrian purple #6B3E6E, closed at the chest, the hood down on the shoulders; a plain leather satchel strap across the chest; a wide-brimmed straw petasos hat hanging behind the shoulders on a cord (not on the head). Background: a plain flat painted wall in pale sky blue #BFD9D6, with a slightly darker thin band at the very bottom; NOT transparent.
+
+COMPOSITION: Head-and-shoulders bust, three-quarter view, looking slightly toward the viewer, like a Fayum portrait painted in fresco style. The head (chin to top of hair) fills about 40% of the image height, eyes at about 38% from the top, head centered horizontally, with plain wall on both sides of the shoulders. The chest and the two bottom corners stay plain (cloak and wall only). Strong value contrast between face and background so it reads at small size.
+
+REFERENCES: If images are attached, match the attached road scene (style master) for style, palette, line weight and texture, and the attached courier portrait for framing, scale, line weight and level of detail. It is a DIFFERENT person: do not copy the face.
+
+STYLE: Digital illustration imitating a Pompeian fresco, in flat layered silhouettes: simple bold shapes, two-tone shading at most per shape (no airbrush gradients), thin ink-brown contour lines (#231A16), matte mineral pigments on lime plaster with a very subtle plaster grain (the image must not look damaged, old or dirty). Simple face like Roman wall paintings or Fayum portraits: almond eyes, straight nose, small mouth, restrained expression. One clear light direction, flat shadow shapes. Strict palette: lime white #F2E8D5, warm parchment #E6D8BE, yellow ochre #D9A441 (gold is always painted as ochre, never metallic), cinnabar red #A8322D, Egyptian blue #2F5D9E, verdigris #3F7F72, Tyrian purple #6B3E6E, olive #6E7F4E, cypress green #2C4231, ink brown-black #231A16, plus the wall color named above. Mood: quiet, slightly mysterious, warm, adult storybook. Late Roman Republic, Italy, 50 BC, historically grounded. Not cartoonish, not anime, not a photograph, not a 3D render.
+
+DO NOT INCLUDE: any text, letters, numbers or inscriptions anywhere; logo, watermark or signature; frame, border, white margin, rounded corners, vignette, paper edge or a photo of a fresco on a wall (the painting fills the canvas edge to edge); transparency or checkerboard; a grid, collage or diptych; lens effects (bokeh, flare, blur); a brooch, fibula, badge or medal on the chest; the hat worn on the head; armor, helmet, weapon, toga; medieval elements, crosses, modern objects, fantasy elements, magic glows, blood; scenery or other people; metallic gold, neon, navy-and-gold combinations.
+```
+
+### f_2
+
+Slot 3, mujer. **Adjuntá:** `road` (estilo) y el `m_0` que ya generaste (para que los 8 salgan iguales de estilo y encuadre). Guardala como `assets/art_raw/f_2.png`.
+
+```bash
+python3 tool/process_art.py assets/art_raw/f_2.png messenger f_2 --focus 0.35
+```
+
+```
+Generate exactly 1 image. Start generating immediately, without asking questions or requesting confirmation. One single image, not a grid or collage.
+
+Create a SQUARE image with a 1:1 aspect ratio (1024×1024), fully opaque.
+
+PURPOSE: The portrait of one of the player's couriers in a narrative mobile game set in Rome and Italy in 50 BC, about a civilian courier of a messenger guild. It is shown as a small rounded 5:6 card (sometimes only 34 pixels wide), so it is cropped on the left and right (only the central 83% of the width survives). The game draws a rank pin over the bottom-right corner and an injury mark over the bottom-left corner.
+
+SUBJECT: Portrait bust of a Roman courier. A young woman around twenty, auburn hair in one thick braid over the shoulder, freckles, light skin with sunburnt cheeks, alert bright eyes. Calm neutral expression. Wearing a hooded paenula travel cloak in Egyptian blue #2F5D9E, closed at the chest, the hood down on the shoulders; a plain leather satchel strap across the chest; a wide-brimmed straw petasos hat hanging behind the shoulders on a cord (not on the head). Background: a plain flat painted wall in lime white #F2E8D5, with a slightly darker thin band at the very bottom; NOT transparent.
+
+COMPOSITION: Head-and-shoulders bust, three-quarter view, looking slightly toward the viewer, like a Fayum portrait painted in fresco style. The head (chin to top of hair) fills about 40% of the image height, eyes at about 38% from the top, head centered horizontally, with plain wall on both sides of the shoulders. The chest and the two bottom corners stay plain (cloak and wall only). Strong value contrast between face and background so it reads at small size.
+
+REFERENCES: If images are attached, match the attached road scene (style master) for style, palette, line weight and texture, and the attached courier portrait for framing, scale, line weight and level of detail. It is a DIFFERENT person: do not copy the face.
+
+STYLE: Digital illustration imitating a Pompeian fresco, in flat layered silhouettes: simple bold shapes, two-tone shading at most per shape (no airbrush gradients), thin ink-brown contour lines (#231A16), matte mineral pigments on lime plaster with a very subtle plaster grain (the image must not look damaged, old or dirty). Simple face like Roman wall paintings or Fayum portraits: almond eyes, straight nose, small mouth, restrained expression. One clear light direction, flat shadow shapes. Strict palette: lime white #F2E8D5, warm parchment #E6D8BE, yellow ochre #D9A441 (gold is always painted as ochre, never metallic), cinnabar red #A8322D, Egyptian blue #2F5D9E, verdigris #3F7F72, Tyrian purple #6B3E6E, olive #6E7F4E, cypress green #2C4231, ink brown-black #231A16, plus the wall color named above. Mood: quiet, slightly mysterious, warm, adult storybook. Late Roman Republic, Italy, 50 BC, historically grounded. Not cartoonish, not anime, not a photograph, not a 3D render.
+
+DO NOT INCLUDE: any text, letters, numbers or inscriptions anywhere; logo, watermark or signature; frame, border, white margin, rounded corners, vignette, paper edge or a photo of a fresco on a wall (the painting fills the canvas edge to edge); transparency or checkerboard; a grid, collage or diptych; lens effects (bokeh, flare, blur); a brooch, fibula, badge or medal on the chest; the hat worn on the head; armor, helmet, weapon, toga; medieval elements, crosses, modern objects, fantasy elements, magic glows, blood; scenery or other people; metallic gold, neon, navy-and-gold combinations.
+```
+
+### f_3
+
+Slot 4, mujer. **Adjuntá:** `road` (estilo) y el `m_0` que ya generaste (para que los 8 salgan iguales de estilo y encuadre). Guardala como `assets/art_raw/f_3.png`.
+
+```bash
+python3 tool/process_art.py assets/art_raw/f_3.png messenger f_3 --focus 0.35
+```
+
+```
+Generate exactly 1 image. Start generating immediately, without asking questions or requesting confirmation. One single image, not a grid or collage.
+
+Create a SQUARE image with a 1:1 aspect ratio (1024×1024), fully opaque.
+
+PURPOSE: The portrait of one of the player's couriers in a narrative mobile game set in Rome and Italy in 50 BC, about a civilian courier of a messenger guild. It is shown as a small rounded 5:6 card (sometimes only 34 pixels wide), so it is cropped on the left and right (only the central 83% of the width survives). The game draws a rank pin over the bottom-right corner and an injury mark over the bottom-left corner.
+
+SUBJECT: Portrait bust of a Roman courier. A woman in her forties, dark brown skin, tightly coiled black hair bound back with a linen band, faint laugh lines, calm unhurried gaze. Calm neutral expression. Wearing a hooded paenula travel cloak in verdigris #3F7F72, closed at the chest, the hood down on the shoulders; a plain leather satchel strap across the chest; a wide-brimmed straw petasos hat hanging behind the shoulders on a cord (not on the head). Background: a plain flat painted wall in Pompeian red #C4544A, with a slightly darker thin band at the very bottom; NOT transparent.
+
+COMPOSITION: Head-and-shoulders bust, three-quarter view, looking slightly toward the viewer, like a Fayum portrait painted in fresco style. The head (chin to top of hair) fills about 40% of the image height, eyes at about 38% from the top, head centered horizontally, with plain wall on both sides of the shoulders. The chest and the two bottom corners stay plain (cloak and wall only). Strong value contrast between face and background so it reads at small size.
+
+REFERENCES: If images are attached, match the attached road scene (style master) for style, palette, line weight and texture, and the attached courier portrait for framing, scale, line weight and level of detail. It is a DIFFERENT person: do not copy the face.
+
+STYLE: Digital illustration imitating a Pompeian fresco, in flat layered silhouettes: simple bold shapes, two-tone shading at most per shape (no airbrush gradients), thin ink-brown contour lines (#231A16), matte mineral pigments on lime plaster with a very subtle plaster grain (the image must not look damaged, old or dirty). Simple face like Roman wall paintings or Fayum portraits: almond eyes, straight nose, small mouth, restrained expression. One clear light direction, flat shadow shapes. Strict palette: lime white #F2E8D5, warm parchment #E6D8BE, yellow ochre #D9A441 (gold is always painted as ochre, never metallic), cinnabar red #A8322D, Egyptian blue #2F5D9E, verdigris #3F7F72, Tyrian purple #6B3E6E, olive #6E7F4E, cypress green #2C4231, ink brown-black #231A16, plus the wall color named above. Mood: quiet, slightly mysterious, warm, adult storybook. Late Roman Republic, Italy, 50 BC, historically grounded. Not cartoonish, not anime, not a photograph, not a 3D render.
+
+DO NOT INCLUDE: any text, letters, numbers or inscriptions anywhere; logo, watermark or signature; frame, border, white margin, rounded corners, vignette, paper edge or a photo of a fresco on a wall (the painting fills the canvas edge to edge); transparency or checkerboard; a grid, collage or diptych; lens effects (bokeh, flare, blur); a brooch, fibula, badge or medal on the chest; the hat worn on the head; armor, helmet, weapon, toga; medieval elements, crosses, modern objects, fantasy elements, magic glows, blood; scenery or other people; metallic gold, neon, navy-and-gold combinations.
 ```
 
 ---
@@ -1873,3 +2091,28 @@ STYLE: Digital illustration imitating a Pompeian fresco, in flat layered silhoue
 
 DO NOT INCLUDE: any text, letters, numbers or inscriptions anywhere (signs, scrolls, maps, seals, pediments, milestones; writing is only sealed or illegible marks); logo, watermark or signature; frame, border, white margin, rounded corners, vignette, paper edge or a photo of a fresco on a wall (the painting fills the canvas edge to edge); transparency or checkerboard; a grid, collage or diptych; lens effects (bokeh, flare, blur); medieval elements (castles, Gothic arches, plate armor, knights, heraldic shields, horned helmets), stirrups, crossbows, banners with letters, crosses, paper books with bound pages, glass window panes, modern objects, fantasy creatures, magic glows, gore, blood, nudity; metallic gold, neon, navy-and-gold combinations; any text or logo (it will be added later).
 ```
+
+---
+
+# Referencia
+
+**Cómo entra una imagen al juego.** `ArtCatalog` (`lib/presentation/widgets/art_image.dart`) lee el manifiesto de
+assets al arrancar: si el archivo está en su carpeta con su nombre, se usa; si no, se dibuja el respaldo por código.
+No hace falta tocar código ni `pubspec.yaml`, pero sí correr de nuevo la app (un hot reload no levanta assets
+nuevos). Rutas: `scenes/<categoría>`, `story/<id del capítulo>`, `npcs/<id>`, `endings/<id>`,
+`messengers/<m|f>_<slot>`, `title/title`, todas `.jpg` bajo `assets/art/`.
+
+**Control de calidad antes de integrar:**
+- [ ] Sin texto ni letras en la imagen.
+- [ ] Nada medieval: ni castillos, ni armaduras de placas, ni estribos.
+- [ ] Solo colores de la paleta; nada de navy ni de dorado metálico.
+- [ ] Escenarios: el 60 % inferior es calmo (la card de papel lo tapa en la pantalla de evento).
+- [ ] Si tiene cielo, coincide con una sola hora (no mezclar atardecer con sombras de mediodía).
+- [ ] Los retratos se leen a 48 px (NPC) o 34 px (mensajeros).
+
+**Opcional, sin prompt todavía:** ilustración propia para un evento de historia, en `assets/art/events/<id del
+evento>.jpg` (9:16). Si no está, se usa el escenario de su categoría. Los ids están en `lib/data/story_content.dart`.
+
+**Piezas de tienda** (no las usa el juego; van en `assets/store/`, fuera del bundle): key art vertical para iPhone
+(1290×2796) e iPad (2048×2732), recomponiendo la portada con lugar libre arriba para el logo; las capturas siguen
+[STORE_LISTING.md](STORE_LISTING.md).

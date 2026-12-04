@@ -47,7 +47,7 @@ Las tres fuentes son OFL y van empaquetadas en la app, con sus licencias.
 
 ## Ilustración
 
-- **Estilo:** fresco en siluetas planas por capas, con la paleta de arriba. Prompts y reglas en [ART_PROMPTS.md](ART_PROMPTS.md).
+- **Estilo:** fresco en siluetas planas por capas, con la paleta de arriba. Prompts y reglas en [CHATGPT_PROMPTS.md](CHATGPT_PROMPTS.md).
 - **Cielo vivo:** el fondo sigue la hora real (alba, día, atardecer, noche; `SkyPalette`).
 - **Prohibido:** nada medieval, nada metálico ni brillante, ni navy ni dorado, sin texto dentro de las imágenes.
 

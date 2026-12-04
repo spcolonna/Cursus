@@ -11,7 +11,7 @@ Tipos: scene, event (1080×1920 JPG), title (1290×2796 JPG, portada), story (16
 feature (1024×500 JPG), key_iphone (1290×2796 JPG), key_ipad (2048×2732 JPG),
 icon (1024×1024 PNG). --focus mueve el recorte vertical (0 = arriba,
 0.5 = centro, 1 = abajo); útil para no cortar la cabeza de un retrato.
-Ver docs/ART_PROMPTS.md §11.
+Ver docs/CHATGPT_PROMPTS.md.
 """
 import argparse
 import os

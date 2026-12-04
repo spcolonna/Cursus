@@ -198,7 +198,7 @@ class NpcDef {
   final String role;
   final Faction? faction;
 
-  /// Descripción física para el prompt del retrato (docs/ART_PROMPTS.md).
+  /// Descripción física para el prompt del retrato (docs/CHATGPT_PROMPTS.md).
   final String look;
 
   const NpcDef({

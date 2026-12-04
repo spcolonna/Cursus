@@ -1,6 +1,6 @@
 // lib/presentation/widgets/messenger_avatar.dart
 // Retrato del mensajero. Si está la ilustración del slot
-// (`assets/art/messengers/<m|f>_<slot>.jpg`, ver docs/ART_PROMPTS.md §7b) se
+// (`assets/art/messengers/<m|f>_<slot>.jpg`, ver docs/CHATGPT_PROMPTS.md) se
 // usa esa, con el rango y el estado encima; si no, se dibuja en Flutter puro.
 //
 // Tres capas de identidad, para que el jugador reconozca a los suyos de un vistazo:

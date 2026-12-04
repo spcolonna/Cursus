@@ -1,7 +1,7 @@
 // lib/presentation/widgets/art_image.dart
 //
 // Ilustraciones raster opcionales. Cada pieza tiene una ruta fija por id
-// (ver docs/ART_PROMPTS.md); si el archivo no está en el bundle, se dibuja el
+// (ver docs/CHATGPT_PROMPTS.md); si el archivo no está en el bundle, se dibuja el
 // fallback vectorial sin parpadeo ni error en consola.
 
 import 'package:flutter/material.dart';
